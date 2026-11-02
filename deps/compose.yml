@@ -1,0 +1,115 @@
+services:
+  apidev:
+    image: ghcr.io/farabank/apidev:57
+    pull_policy: always
+    container_name: fb__admin__fb_ap
+    restart: always
+    environment:
+      - OAuth2Config__PublicUrl=http://localhost:29999/realms/fb
+      - NHibernateExtendedConfig__MappingsExportFolder=
+    depends_on:
+      pgdb:
+        condition: service_healthy
+      oseg:
+        condition: service_healthy
+    ports:
+      - "20000:8080"
+  
+  sw-mt:
+    image: chrislusf/seaweedfs:latest
+    pull_policy: always
+    container_name: fb__admin__sw_master
+    hostname: fb-sw-master
+    command: master
+
+  sw-vl:
+    image: chrislusf/seaweedfs:latest
+    pull_policy: always
+    container_name: fb__admin__sw_volume
+    hostname: fb-sw-volume
+    command: volume -mserver=sw-mt:9333 -dir=/data
+    depends_on:
+      - sw-mt
+    volumes:
+      - sw_vl:/data
+
+  sw-fl:
+    image: chrislusf/seaweedfs:latest
+    pull_policy: always
+    container_name: fb__admin__sw_filer
+    hostname: fb-sw-filer
+    command: filer -master=sw-mt:9333
+    depends_on:
+      - sw-mt
+
+  sw-s3:
+    image: chrislusf/seaweedfs:latest
+    pull_policy: always
+    container_name: fb__admin__sw_s3
+    hostname: fb-sw-s3
+    command: s3 -filer=sw-fl:8888
+    environment:
+      - AWS_ACCESS_KEY_ID=FILE_S3_KEY
+      - AWS_SECRET_ACCESS_KEY=SECRET33
+    depends_on:
+      - sw-fl
+  pgdb:
+    image: ghcr.io/farabank/pgxdb:dev
+    pull_policy: always
+    container_name: fb__admin__pg_db
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  pgui:
+    image: ghcr.io/farabank/pgxui:dev
+    pull_policy: always
+    container_name: fb__admin__pg_ui
+    restart: always
+    ports:
+      - "29998:80"
+    depends_on:
+      pgdb:
+        condition: service_healthy
+  kckc:
+    image: ghcr.io/farabank/kcxkc:dev
+    pull_policy: always
+    container_name: fb__admin__kc_eg
+    restart: always
+    ports:
+      - "29999:8080"
+    depends_on:
+      pgdb:
+        condition: service_healthy
+  oseg:
+    image: ghcr.io/farabank/osxeg:dev
+    pull_policy: always
+    container_name: fb__admin__os_eg
+    restart: always
+    ports:
+      - "29996:9200"
+      - "29995:9600"
+    depends_on:
+      pgdb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-k", "https://localhost:9200",]
+      interval: 30s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
+  osui:
+    image: ghcr.io/farabank/osxui:dev
+    pull_policy: always
+    container_name: fb__admin__os_ui
+    restart: always
+    ports:
+      - "29997:5601"
+    depends_on:
+      oseg:
+        condition: service_healthy
+volumes:
+  sw_vl:
+    name: fb__admin__sw_vl
