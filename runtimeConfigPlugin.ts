@@ -1,6 +1,6 @@
 import { loadEnv, type Connect, type Plugin } from "vite";
 
-const requiredEnvNames = ["KC_URL", "KC_REALM", "API_BASE"] as const;
+const requiredEnvNames = ["PAX_KC_URL", "PAX_KC_REALM", "PAX_API_BASE"] as const;
 
 function requireEnv(mode: string, root: string) {
 	const env = loadEnv(mode, root, "");
@@ -12,9 +12,9 @@ function requireEnv(mode: string, root: string) {
 	}
 
 	return {
-		KC_URL: env.KC_URL.trim(),
-		KC_REALM: env.KC_REALM.trim(),
-		API_BASE: env.API_BASE.trim(),
+		PAX_KC_URL: env.PAX_KC_URL.trim(),
+		PAX_KC_REALM: env.PAX_KC_REALM.trim(),
+		PAX_API_BASE: env.PAX_API_BASE.trim(),
 	};
 }
 

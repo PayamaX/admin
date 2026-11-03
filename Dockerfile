@@ -1,5 +1,5 @@
-# ---------- Build stage ----------
-FROM node:24-alpine AS build
+ARG PAX_OS_ND_VER
+FROM node:${PAX_OS_ND_VER} AS build
 
 WORKDIR /app
 COPY package*.json ./

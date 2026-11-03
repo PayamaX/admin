@@ -1,9 +1,16 @@
-$envFile = Join-Path $PSScriptRoot "docker.tag"
-$tagLine = Get-Content $envFile | Where-Object { $_ -match '^\s*TAG\s*=' } | Select-Object -First 1
-$tag = if ($tagLine) { ($tagLine -replace '^\s*TAG\s*=\s*', '').Trim().Trim('"').Trim("'") } else { "" }
+Clear-Host
 
-if ([string]::IsNullOrWhiteSpace($tag)) {
-    throw "TAG is not set in docker.tag"
+$envNames = @( & (Join-Path $PSScriptRoot "env.ps1") )
+& (Join-Path $PSScriptRoot "tag.ps1")
+
+$buildArgs = @()
+foreach ($name in $envNames) {
+    if ([string]::IsNullOrWhiteSpace($name)) {
+        continue
+    }
+
+    $buildArgs += "--build-arg"
+    $buildArgs += $name
 }
 
-docker build -t "ghcr.io/payamax/admin-local:$tag" .
+docker build --load @buildArgs -t "ghcr.io/payamax/admin-local:$env:PAX_TAG" -f ./Dockerfile ./

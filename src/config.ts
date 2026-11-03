@@ -1,7 +1,7 @@
 export const kcClientID = "Admin";
 export const apiClientID = "SWAGGER#1";
 
-const requiredEnvNames = ["KC_URL", "KC_REALM", "API_BASE"] as const;
+const requiredEnvNames = ["PAX_KC_URL", "PAX_KC_REALM", "PAX_API_BASE"] as const;
 
 type RequiredEnvName = (typeof requiredEnvNames)[number];
 type RuntimeConfig = Record<RequiredEnvName, string>;
@@ -22,20 +22,20 @@ function readRuntimeConfig(): RuntimeConfig {
 	}
 
 	return {
-		KC_URL: source!.KC_URL!.trim(),
-		KC_REALM: source!.KC_REALM!.trim(),
-		API_BASE: source!.API_BASE!.trim(),
+		PAX_KC_URL: source!.PAX_KC_URL!.trim(),
+		PAX_KC_REALM: source!.PAX_KC_REALM!.trim(),
+		PAX_API_BASE: source!.PAX_API_BASE!.trim(),
 	};
 }
 
 const runtimeConfig = readRuntimeConfig();
 
 export const kcConfig = {
-	url: runtimeConfig.KC_URL,
-	realm: runtimeConfig.KC_REALM,
+	url: runtimeConfig.PAX_KC_URL,
+	realm: runtimeConfig.PAX_KC_REALM,
 	clientId: kcClientID,
 };
 
 export const apiConfig = {
-	basePath: runtimeConfig.API_BASE,
+	basePath: runtimeConfig.PAX_API_BASE,
 };
