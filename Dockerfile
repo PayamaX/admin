@@ -1,11 +1,19 @@
-ARG PAX_OS_ND_VER
-FROM node:${PAX_OS_ND_VER} AS build
+ARG PAX_ND_VER
+ARG PAX_JDK_VER
+FROM eclipse-temurin:${PAX_JDK_VER} AS java-runtime
+
+FROM node:${PAX_ND_VER} AS build
+COPY --from=java-runtime /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+RUN npm run apiSdkProFileGen \
+    && npm run apiSdkPubFileGen \
+    && npm run build
 
 
 # ---------- Runtime stage ----------
