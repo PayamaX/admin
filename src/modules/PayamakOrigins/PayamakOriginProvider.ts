@@ -1,29 +1,27 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams, GetListParams, QueryFunctionContext } from "react-admin";
-import { CompareWithTextOperators, Configuration, BankEnterpriseProtectedApi, BankEnterpriseProtectedParam, UploadedFileDownloadMode, V1ProtectedBankEnterprisesGetRequest } from "../../api/gen/pro";
-import { remoteConnectionConfig } from '../../RemoteConnectionConfig'
+import { CompareWithTextOperators, Configuration, PayamakOriginProtectedApi, PayamakOriginProtectedParam, UploadedFileDownloadMode, V1ProtectedPayamakOriginsGetRequest } from "./../../api/gen/pro";
+import { remoteConnectionConfig } from './../../RemoteConnectionConfig'
 
-const api = new BankEnterpriseProtectedApi(remoteConnectionConfig);
+const api = new PayamakOriginProtectedApi(remoteConnectionConfig);
 
-export const BankEnterpriseProvider = {
+export const PayamakOriginProvider = {
 	getList: async (params: GetListParams & QueryFunctionContext) => {
 		console.log(params);
-		var theParams: V1ProtectedBankEnterprisesGetRequest = {};
+		var theParams: V1ProtectedPayamakOriginsGetRequest = {};
 		if (params.pagination) {
 			theParams = { index: params.pagination?.page, size: params.pagination?.perPage, ...theParams };
 		}
 		if (params.sort) {
 			theParams = { sortOrders: [`${params.sort.field}:${params.sort.order}`], ...theParams };
 		}
+		if (params.filter?.Key) {
+			theParams = { keyText: params.filter.Key, keyOnValuable: CompareWithTextOperators.Contains, ...theParams };
+		}
 		if (params.filter?.GlobalID) {
 			theParams = { globalIDExactValue: params.filter.GlobalID, ...theParams };
 		}
-		if (params.filter?.Name) {
-			theParams = { nameText: params.filter.Name, ...theParams };
-		}
-		if (params.filter?.BIC) {
-			theParams = { bICText: params.filter.BIC, ...theParams };
-		}
-		const result = await api.v1ProtectedBankEnterprisesGet(theParams);
+		console.log(theParams);
+		const result = await api.v1ProtectedPayamakOriginsGet(theParams);
 		return {
 			data: (result.items?.map((item) => ({ ...item, id: item.globalID })) as unknown as any[]) ?? [],
 			total: result.count ?? 0,
@@ -31,7 +29,7 @@ export const BankEnterpriseProvider = {
 	},
 
 	getOne: async <RecordType extends RaRecord = any>(params: GetOneParams<RecordType>): Promise<GetOneResult<RecordType>> => {
-		const result = await api.v1ProtectedBankEnterprisesGlobalIdGet({
+		const result = await api.v1ProtectedPayamakOriginsGlobalIdGet({
 			globalId: String(params.id),
 		});
 
@@ -50,12 +48,16 @@ export const BankEnterpriseProvider = {
 	getMany: async () => ({ data: [] }),
 	getManyReference: async () => ({ data: [], total: 0 }),
 	create: async <RecordType extends RaRecord = any>(params: CreateParams) => {
-		var persistParams: BankEnterpriseProtectedParam = {
+		var persistParams: PayamakOriginProtectedParam = {
 			globalID: null,
-			name: params.data.name,
-			bic: params.data.bic,
+			downloadMode: params.data.downloadMode as UploadedFileDownloadMode,
+			entityType: params.data.entityType,
+			propertyName: params.data.propertyName,
+			extensions: params.data.extensions,
+			maxLength: params.data.maxLength,
+			authorizationExpression: params.data.authorizationExpression ? params.data.authorizationExpression : "",
 		};
-		var persisted = await api.v1ProtectedBankEnterprisesPost({ bankEnterpriseProtectedParam: persistParams })
+		var persisted = await api.v1ProtectedPayamakOriginsPost({ PayamakOriginProtectedParam: persistParams })
 		return {
 			data: {
 				id: persisted.globalID,
@@ -64,12 +66,16 @@ export const BankEnterpriseProvider = {
 		};
 	},
 	update: async <RecordType extends RaRecord = any>(params: UpdateParams) => {
-		var persistParams: BankEnterpriseProtectedParam = {
+		var persistParams: PayamakOriginProtectedParam = {
 			globalID: String(params.id),
-			name: params.data.name,
-			bic: params.data.bic,
+			downloadMode: params.data.downloadMode as UploadedFileDownloadMode,
+			entityType: params.data.entityType,
+			propertyName: params.data.propertyName,
+			extensions: params.data.extensions,
+			maxLength: params.data.maxLength,
+			authorizationExpression: params.data.authorizationExpression,
 		};
-		var persisted = await api.v1ProtectedBankEnterprisesPost({ bankEnterpriseProtectedParam: persistParams })
+		var persisted = await api.v1ProtectedPayamakOriginsPost({ PayamakOriginProtectedParam: persistParams })
 		return {
 			data: {
 				id: persisted.globalID,
@@ -79,7 +85,7 @@ export const BankEnterpriseProvider = {
 	},
 	updateMany: async () => ({ data: [] }),
 	delete: async <RecordType extends RaRecord = any>({ id, previousData }: DeleteParams<RecordType>) => {
-		const result = await api.v1ProtectedBankEnterprisesGlobalIdDelete({ globalId: String(id) });
+		const result = await api.v1ProtectedPayamakOriginsGlobalIdDelete({ globalId: String(id) });
 
 		return {
 			data: {
@@ -89,7 +95,7 @@ export const BankEnterpriseProvider = {
 		};
 	},
 	deleteMany: async <RecordType extends RaRecord = any>({ ids }: DeleteManyParams<RecordType>) => {
-		var result = await api.v1ProtectedBankEnterprisesDelete({
+		var result = await api.v1ProtectedPayamakOriginsDelete({
 			ids: ids.map(String),
 		});
 		return { data: ids };

@@ -1,10 +1,10 @@
 import { useRecordContext, DataTable, List, DeleteButton, BulkDeleteButton, EditButton, TextInput } from "react-admin";
 import { Link } from "react-router-dom";
 import { BulkDeleteButtonX } from '../../shared/BulkDeleteButtonX'
-import { FilePatternProvider } from './FilePatternProvider'
+import { PayamakOriginProvider } from './PayamakOriginProvider'
 
 
-const FilePatternFilters = [
+const PayamakOriginFilters = [
 	<TextInput source="Key" label="Key" alwaysOn />,
 	<TextInput source="GlobalID" label="Global ID" />
 ];
@@ -28,9 +28,9 @@ const FilesLink = () => {
 	);
 };
 
-export const FilePatternList = () => (
-	<List filters={FilePatternFilters}>
-			<DataTable bulkActionButtons={<BulkDeleteButtonX api={FilePatternProvider} />}>
+export const PayamakOrigins = () => (
+	<List filters={PayamakOriginFilters}>
+			<DataTable bulkActionButtons={<BulkDeleteButtonX api={PayamakOriginProvider} />}>
 			<DataTable.Col source="globalID" abbr="GID" label="Global ID" />
 			<DataTable.Col source="downloadMode" label="Download Mode" />
 			<DataTable.Col source="key" />
