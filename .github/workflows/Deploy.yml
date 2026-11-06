@@ -13,6 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - name: Resolve PAX_TAG
+        run: bash .github/scripts/tag.sh
+
+      - name: Load +env
+        run: |
+          cat +env >> $GITHUB_ENV				
+
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
@@ -38,37 +45,29 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Lowercase repository owner
         run: |
           echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
 
-      - name: Read Docker tag
-        run: |
-          TAG_LINE=$(grep -E '^[[:space:]]*TAG[[:space:]]*=' docker.tag | head -n1 || true)
-          TAG=$(printf '%s\n' "$TAG_LINE" | sed -E 's/^[[:space:]]*TAG[[:space:]]*=[[:space:]]*//; s/^["'\'']//; s/["'\'']$//; s/[[:space:]]*$//')
-          if [ -z "$TAG" ]; then
-            echo "TAG is not set in docker.tag" >&2
-            exit 1
-          fi
-          echo "DOCKER_TAG=$TAG" >> "$GITHUB_ENV"
-
-      - name: Build and push images
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          provenance: false
-          sbom: false
-          build-args: |
-            BUILD_MODE=CI
-          tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.DOCKER_TAG }}
+      # - name: Build and push images
+      #   uses: docker/build-push-action@v7
+      #   with:
+      #     context: .
+      #     file: ./Dockerfile
+      #     platforms: linux/amd64,linux/arm64
+      #     push: true
+      #     cache-from: type=gha
+      #     cache-to: type=gha,mode=max
+      #     provenance: false
+      #     sbom: false
+      #     build-args: |
+      #       BUILD_MODE=CI
+      #       PAX_ND_VER=${{ env.PAX_ND_VER }}
+      #       PAX_JDK_VER=${{ env.PAX_JDK_VER }}
+      #     tags: |
+      #       ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.PAX_TAG }}
 
       - name: Trigger Services rebuild
         uses: peter-evans/repository-dispatch@v4
@@ -76,4 +75,4 @@ jobs:
           token: ${{ secrets.SERVICES_REPO_PAT }}
           repository: FaraBank/Services
           event-type: admin-image-published
-          client-payload: '{"TAG":"${{ env.DOCKER_TAG }}"}'
+          client-payload: '{"TAG":"${{ env.PAX_TAG }}"}'
