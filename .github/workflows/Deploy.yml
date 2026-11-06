@@ -61,7 +61,7 @@ jobs:
           build-args: |
             BUILD_MODE=CI
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.DOCKER_TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.PAX_TAG }}
 
       - name: Trigger Services rebuild
         uses: peter-evans/repository-dispatch@v4
@@ -69,4 +69,4 @@ jobs:
           token: ${{ secrets.SERVICES_REPO_PAT }}
           repository: FaraBank/Services
           event-type: admin-image-published
-          client-payload: '{"TAG":"${{ env.DOCKER_TAG }}"}'
+          client-payload: '{"TAG":"${{ env.PAX_TAG }}"}'
