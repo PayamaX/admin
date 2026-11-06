@@ -60,6 +60,8 @@ jobs:
           sbom: false
           build-args: |
             BUILD_MODE=CI
+            PAX_ND_VER=${{ env.PAX_ND_VER }}
+            PAX_JDK_VER=${{ env.PAX_JDK_VER }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.PAX_TAG }}
 
