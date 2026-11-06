@@ -3,12 +3,14 @@ import path from "node:path";
 
 const swaggerName = process.argv[2];
 
-if (!swaggerName) {
-    console.error("Usage: node deps/swagger.js Public|Protected");
+const apiUrl = process.env.PAX_API_URL?.trim().replace(/\/+$/, "");
+
+if (!swaggerName || !apiUrl) {
+    console.error("Usage: PAX_API_URL=<base> node deps/swagger.js Public|Protected");
     process.exit(1);
 }
 
-const url = `http://localhost:10000/swagger/Version1${swaggerName}/swagger.json`;
+const url = `${apiUrl}/swagger/Version1${swaggerName}/swagger.json`;
 const output = path.resolve(
     `deps/${swaggerName}Version1.json`
 );
