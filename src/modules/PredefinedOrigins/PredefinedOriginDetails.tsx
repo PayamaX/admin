@@ -1,6 +1,6 @@
 import { Show, SimpleShowLayout, TextField } from "react-admin";
 
-export const PayamakOriginDetails = () => (
+export const PredefinedOriginDetails = () => (
 	<Show>
 		<SimpleShowLayout>
 			<TextField source="id" />

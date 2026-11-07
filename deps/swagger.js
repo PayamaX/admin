@@ -10,7 +10,7 @@ if (!swaggerName || !apiUrl) {
     process.exit(1);
 }
 
-const url = `${apiUrl}/swagger/Version1${swaggerName}/swagger.json`;
+const url = `${apiUrl}/v3/api-docs/${swaggerName.toLowerCase()}`;
 const output = path.resolve(
     `deps/${swaggerName}Version1.json`
 );
@@ -19,7 +19,7 @@ const response = await fetch(url);
 
 if (!response.ok) {
     throw new Error(
-        `Failed to download Swagger: ${response.status} ${response.statusText}`
+        `Failed to download Swagger: ${url} ${response.status} ${response.statusText}`
     );
 }
 
