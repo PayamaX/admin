@@ -32,7 +32,6 @@ jobs:
       - name: Generate client SDKs
         run: |
           npm run apiSdkProFileGen
-          npm run apiSdkPubFileGen
 
       - name: Build React app
         run: npm run build

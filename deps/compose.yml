@@ -1,52 +1,119 @@
 services:
-  apidev:
-    image: ghcr.io/farabank/apidev:57
-    pull_policy: always
-    container_name: fb__admin__fb_ap
+  pax_api:
+    profiles:
+      - api
+    image: ghcr.io/payamax/api-go:${PAX_TAG}
+    hostname: pax-api
+    container_name: pax__adm__pax_ap
     restart: always
     environment:
-      - OAuth2Config__PublicUrl=http://localhost:29999/realms/fb
-      - NHibernateExtendedConfig__MappingsExportFolder=
+      - PAX_ADMIN_URL=http://localhost:5173
+      # swagger.access.allowed-ip-ranges[n] binds as SWAGGER_ACCESS_ALLOWED_IP_RANGES_n.
+      # The highest source that defines the list replaces it, and indexes must start at 0
+      # with no gaps, so every entry from application.properties is repeated here.
+      - SWAGGER_ACCESS_ALLOWED_IP_RANGES_0=0.0.0.0/0
+      - OAUTH2_ISSUERS_0=http://localhost:18203/realms/pax
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pgdb:5432/pax
+      - SPRING_FLYWAY_URL=jdbc:postgresql://pgdb:5432/pax
+      - SPRING_R2DBC_URL=r2dbc:postgresql://pgdb:5432/pax
     depends_on:
       pgdb:
         condition: service_healthy
       oseg:
         condition: service_healthy
     ports:
-      - "20000:8080"
+      - "18200:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n\" >&3 && head -n 1 <&3'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+  
+  # pax_admin:
+  #   profiles:
+  #     - api
+  #     - admin
+  #     - full
+  #   image: ghcr.io/payamax/admin-go:${PAX_TAG}
+  #   hostname: pax-admin
+  #   build:
+  #     context: ./PayamaX/Admin/
+  #     dockerfile: Dockerfile
+  #     args:
+  #       PAX_AD_VER: ${PAX_TAG}
+  #       PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
+  #       PAX_KC_URL: ${PAX_KC_URL}
+  #       PAX_KC_REALM: ${PAX_KC_REALM}
+  #       PAX_API_URL: ${PAX_API_URL}
+  #   container_name: pax__adm__pax_ad
+  #   restart: always
+  #   depends_on:
+  #     pax_api:
+  #       condition: service_healthy
+  #   ports:
+  #     - "18201:80"
+  
+  nginx:
+    profiles:
+      - nginx
+      - api
+    image: ghcr.io/payamax/nginx-go:${PAX_TAG}
+    container_name: pax__adm__nginx
+    hostname: pax-nginx
+    ports:
+      - "18300:18300"
+      - "18301:18301"
+      - "18310:18310"
+      - "18311:18311"
+      - "18312:18312"
+      - "18313:18313"
+    depends_on:
+      - sw-s3
+      - kckc
+      - pax_api
+      #- pax_admin
   
   sw-mt:
+    profiles:
+      - sw
+      - api
     image: chrislusf/seaweedfs:latest
-    pull_policy: always
-    container_name: fb__admin__sw_master
-    hostname: fb-sw-master
+    container_name: pax__adm__sw_master
+    hostname: sw-master
     command: master
 
   sw-vl:
+    profiles:
+      - sw
+      - api
     image: chrislusf/seaweedfs:latest
-    pull_policy: always
-    container_name: fb__admin__sw_volume
-    hostname: fb-sw-volume
+    container_name: pax__adm__sw_volume
+    hostname: sw-volume
     command: volume -mserver=sw-mt:9333 -dir=/data
     depends_on:
       - sw-mt
     volumes:
-      - sw_vl:/data
+      - pax_adm_vl:/data
 
   sw-fl:
+    profiles:
+      - sw
+      - api
     image: chrislusf/seaweedfs:latest
-    pull_policy: always
-    container_name: fb__admin__sw_filer
-    hostname: fb-sw-filer
+    container_name: pax__adm__sw_filer
+    hostname: sw-filer
     command: filer -master=sw-mt:9333
     depends_on:
       - sw-mt
 
   sw-s3:
+    profiles:
+      - sw
+      - api
     image: chrislusf/seaweedfs:latest
-    pull_policy: always
-    container_name: fb__admin__sw_s3
-    hostname: fb-sw-s3
+    container_name: pax__adm__sw_s3
+    hostname: sw-s3
     command: s3 -filer=sw-fl:8888
     environment:
       - AWS_ACCESS_KEY_ID=FILE_S3_KEY
@@ -54,9 +121,12 @@ services:
     depends_on:
       - sw-fl
   pgdb:
-    image: ghcr.io/farabank/pgxdb:dev
-    pull_policy: always
-    container_name: fb__admin__pg_db
+    image: ghcr.io/payamax/pgxdb-go:${PAX_TAG}
+    profiles:
+      - pg
+      - kc
+      - api
+    container_name: pax__adm__pg_eg
     restart: always
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
@@ -64,52 +134,67 @@ services:
       timeout: 5s
       retries: 5
   pgui:
-    image: ghcr.io/farabank/pgxui:dev
-    pull_policy: always
-    container_name: fb__admin__pg_ui
+    image: ghcr.io/payamax/pgxui-go:${PAX_TAG}
+    profiles:
+      - pg
+      - kc
+      - api
+    container_name: pax__adm__pg_mg
     restart: always
     ports:
-      - "29998:80"
+      - "18202:80"
     depends_on:
       pgdb:
         condition: service_healthy
+
+
+        
   kckc:
-    image: ghcr.io/farabank/kcxkc:dev
-    pull_policy: always
-    container_name: fb__admin__kc_eg
+    image: ghcr.io/payamax/kcxkc-go:${PAX_TAG}
+    profiles:
+      - kc
+      - api
+    container_name: pax__adm__kc_eg
+    hostname: kc
     restart: always
     ports:
-      - "29999:8080"
+      - "18203:8080"
     depends_on:
       pgdb:
         condition: service_healthy
+
+
   oseg:
-    image: ghcr.io/farabank/osxeg:dev
-    pull_policy: always
-    container_name: fb__admin__os_eg
+    image: ghcr.io/payamax/osxeg-go:${PAX_TAG}
+    profiles:
+      - os
+      - api
+    container_name: pax__adm__os_eg
     restart: always
-    ports:
-      - "29996:9200"
-      - "29995:9600"
     depends_on:
       pgdb:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-k", "https://localhost:9200",]
+      test: ["CMD", "curl", "-u", "admin:${PAX_OS_EG_PWD}", "-k", "https://localhost:9200",]
       interval: 30s
       timeout: 10s
       retries: 12
       start_period: 60s
+
+
+
   osui:
-    image: ghcr.io/farabank/osxui:dev
-    pull_policy: always
-    container_name: fb__admin__os_ui
+    image: ghcr.io/payamax/osxui-go:${PAX_TAG}
+    profiles:
+      - os
+      - api
+    container_name: pax__adm__os_ui
     restart: always
-    ports:
-      - "29997:5601"
     depends_on:
       oseg:
         condition: service_healthy
+
+
 volumes:
-  sw_vl:
-    name: fb__admin__sw_vl
+  pax_adm_vl:
+    name: pax__adm__sw_vl
