@@ -12,7 +12,6 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run apiSdkProFileGen \
-    && npm run apiSdkPubFileGen \
     && npm run build
 
 
