@@ -1,13 +1,13 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams, GetListParams, QueryFunctionContext } from "react-admin";
-import { GetRequest, PagePredefinedOriginProtectedPortable, PredefinedOriginProtectedInput, PredefinedOriginsProtectedV1ControllerApi  } from "../../api/gen/pro";
+import { GetRequest, PageRankedOriginProtectedPortable, RankedOriginProtectedInput, RankedOriginsProtectedV1ControllerApi } from "../../api/gen/pro";
 import { remoteConnectionConfig } from '../../RemoteConnectionConfig'
 
-const api = new PredefinedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
+const api = new RankedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
 
-export const PredefinedOriginProvider = {
+export const RankedOriginProvider = {
 	getList: async (params: GetListParams & QueryFunctionContext) => {
 		console.log(params);
-		var theParams: GetRequest = { pageable: {}};
+		var theParams: GetRequest = { pageable: {} };
 		if (params.pagination) {
 			theParams.pageable = { page: params.pagination?.page, size: params.pagination?.perPage, ...theParams };
 		}
@@ -42,13 +42,13 @@ export const PredefinedOriginProvider = {
 	getMany: async () => ({ data: [] }),
 	getManyReference: async () => ({ data: [], total: 0 }),
 	create: async <RecordType extends RaRecord = any>(params: CreateParams) => {
-		var persistParams: PredefinedOriginProtectedInput = {
+		var persistParams: RankedOriginProtectedInput = {
 			globalId: null,
 			origin: params.data.origin,
 			rank: params.data.rank,
 			position: params.data.position
 		};
-		var persisted = await api.post({ predefinedOriginProtectedInput: persistParams })
+		var persisted = await api.post({ rankedOriginProtectedInput: persistParams })
 		return {
 			data: {
 				id: persisted.globalId,
@@ -57,13 +57,13 @@ export const PredefinedOriginProvider = {
 		};
 	},
 	update: async <RecordType extends RaRecord = any>(params: UpdateParams) => {
-		var persistParams: PredefinedOriginProtectedInput = {
+		var persistParams: RankedOriginProtectedInput = {
 			globalId: null,
 			origin: params.data.origin,
 			rank: params.data.rank,
 			position: params.data.position
 		};
-		var persisted = await api.post({ predefinedOriginProtectedInput: persistParams })
+		var persisted = await api.post({ rankedOriginProtectedInput: persistParams })
 		return {
 			data: {
 				id: persisted.globalId,

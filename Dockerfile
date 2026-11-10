@@ -1,5 +1,5 @@
-ARG PAX_ND_VER
-ARG PAX_JDK_VER
+ARG PAX_ND_VER=24-slim
+ARG PAX_JDK_VER=25-jdk
 FROM eclipse-temurin:${PAX_JDK_VER} AS java-runtime
 
 FROM node:${PAX_ND_VER} AS build
