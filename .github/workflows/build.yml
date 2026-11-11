@@ -13,12 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Resolve PAX_TAG
-        run: bash .github/scripts/tag.sh
-
       - name: Load +env
         run: |
           cat +env >> $GITHUB_ENV
+
+      - name: Resolve PAX_TAG
+        run: bash .github/scripts/tag.sh
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
