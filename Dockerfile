@@ -1,5 +1,5 @@
-ARG PAX_ND_VER=24-slim
-ARG PAX_JDK_VER=25-jdk
+ARG PAX_ND_VER
+ARG PAX_JDK_VER
 FROM eclipse-temurin:${PAX_JDK_VER} AS java-runtime
 
 FROM node:${PAX_ND_VER} AS build
@@ -12,7 +12,7 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run apiSdkProFileGen \
-    && npm run build
+	&& npm run build
 
 
 # ---------- Runtime stage ----------
