@@ -1,6 +1,6 @@
 import { Show, SimpleShowLayout, TextField } from "react-admin";
 
-export const PredefinedOriginDetails = () => (
+export const RankedOriginDetails = () => (
 	<Show>
 		<SimpleShowLayout>
 			<TextField source="id" />

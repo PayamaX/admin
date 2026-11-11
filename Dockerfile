@@ -12,7 +12,7 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run apiSdkProFileGen \
-    && npm run build
+	&& npm run build
 
 
 # ---------- Runtime stage ----------

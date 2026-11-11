@@ -1,17 +1,17 @@
 import { useRecordContext, DataTable, List, DeleteButton, BulkDeleteButton, EditButton, TextInput } from "react-admin";
 import { Link } from "react-router-dom";
 import { BulkDeleteButtonX } from '../../shared/BulkDeleteButtonX'
-import { PredefinedOriginProvider } from './PredefinedOriginProvider'
+import { RankedOriginProvider } from './RankedOriginProvider'
 
 
-const PredefinedOriginFilters = [
+const RankedOriginFilters = [
 	<TextInput source="Origin" label="Origin" alwaysOn />,
 	<TextInput source="GlobalID" label="Global ID" />
 ];
 
-export const PredefinedOrigins = () => (
-	<List filters={PredefinedOriginFilters}>
-			<DataTable bulkActionButtons={<BulkDeleteButtonX api={PredefinedOriginProvider} />}>
+export const RankedOrigins = () => (
+	<List filters={RankedOriginFilters}>
+		<DataTable bulkActionButtons={<BulkDeleteButtonX api={RankedOriginProvider} />}>
 			<DataTable.Col source="globalId" abbr="GID" label="Global ID" />
 			<DataTable.Col source="origin" label="Origin" />
 			<DataTable.Col source="rank" label="Rank" />

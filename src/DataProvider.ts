@@ -1,20 +1,20 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams } from "react-admin";
-import { PredefinedOriginProvider } from './modules/PredefinedOrigins/PredefinedOriginProvider'
+import { RankedOriginProvider } from './modules/RankedOrigins/RankedOriginProvider'
 
 export const dataProvider: DataProvider = {
 	getList: async (resource, params) => {
-		switch(resource){
-			case 'PredefinedOrigins':
-				return PredefinedOriginProvider.getList(params);
+		switch (resource) {
+			case 'RankedOrigins':
+				return RankedOriginProvider.getList(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
 	},
 
 	getOne: async <RecordType extends RaRecord = any>(resource: string, params: GetOneParams<RecordType>): Promise<GetOneResult<RecordType>> => {
-		switch(resource){
-			case 'PredefinedOrigins':
-				return PredefinedOriginProvider.getOne(params);
+		switch (resource) {
+			case 'RankedOrigins':
+				return RankedOriginProvider.getOne(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
@@ -23,34 +23,34 @@ export const dataProvider: DataProvider = {
 	getMany: async () => ({ data: [] }),
 	getManyReference: async () => ({ data: [], total: 0 }),
 	create: async <RecordType extends RaRecord = any>(resource: string, params: CreateParams) => {
-		switch(resource){
-			case 'PredefinedOrigins':
-				return PredefinedOriginProvider.create(params);
+		switch (resource) {
+			case 'RankedOrigins':
+				return RankedOriginProvider.create(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
 	},
 	update: async <RecordType extends RaRecord = any>(resource: string, params: UpdateParams) => {
-		switch(resource){
-			case 'PredefinedOrigins':
-				return PredefinedOriginProvider.update(params);
+		switch (resource) {
+			case 'RankedOrigins':
+				return RankedOriginProvider.update(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
 	},
 	updateMany: async () => ({ data: [] }),
 	delete: async <RecordType extends RaRecord = any>(resource: string, params: DeleteParams<RecordType>) => {
-		switch(resource){
-			case 'PredefinedOrigins':
-				return PredefinedOriginProvider.delete(params);
+		switch (resource) {
+			case 'RankedOrigins':
+				return RankedOriginProvider.delete(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
 	},
 	deleteMany: async <RecordType extends RaRecord = any>(resource: string, params: DeleteManyParams<RecordType>) => {
-		switch(resource){
-			case 'PredefinedOrigins':
-				return PredefinedOriginProvider.deleteMany(params);
+		switch (resource) {
+			case 'RankedOrigins':
+				return RankedOriginProvider.deleteMany(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
