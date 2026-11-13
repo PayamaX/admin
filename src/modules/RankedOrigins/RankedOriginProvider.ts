@@ -1,5 +1,5 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams, GetListParams, QueryFunctionContext } from "react-admin";
-import { GetRequest, PageRankedOriginProtectedPortable, RankedOriginProtectedInput, RankedOriginsProtectedV1ControllerApi } from "../../api/gen/pro";
+import { GetProtectedRankedOriginsRequest, PageRankedOriginProtectedPortable, RankedOriginProtectedInput, RankedOriginsProtectedV1ControllerApi } from "../../api/gen/pro";
 import { remoteConnectionConfig } from '../../RemoteConnectionConfig'
 
 const api = new RankedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
@@ -7,7 +7,7 @@ const api = new RankedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
 export const RankedOriginProvider = {
 	getList: async (params: GetListParams & QueryFunctionContext) => {
 		console.log(params);
-		var theParams: GetRequest = { pageable: {} };
+		var theParams: GetProtectedRankedOriginsRequest = { pageable: {} };
 		if (params.pagination) {
 			theParams.pageable = { page: params.pagination?.page, size: params.pagination?.perPage, ...theParams };
 		}
@@ -15,7 +15,7 @@ export const RankedOriginProvider = {
 			theParams.pageable = { sort: [`${params.sort.field},${params.sort.order}`], ...theParams };
 		}
 		console.log(theParams);
-		const result = await api.get(theParams);
+		const result = await api.getProtectedRankedOrigins(theParams);
 		return {
 			data: (result.content?.map((item) => ({ ...item, id: item.globalId })) as unknown as any[]) ?? [],
 			total: result.totalElements ?? 0,
@@ -23,8 +23,8 @@ export const RankedOriginProvider = {
 	},
 
 	getOne: async <RecordType extends RaRecord = any>(params: GetOneParams<RecordType>): Promise<GetOneResult<RecordType>> => {
-		const result = await api.get2({
-			globalId: String(params.id),
+		const result = await api.getProtectedRankedOrigin({
+			identifier: String(params.id),
 		});
 
 		if (!result.globalId) {
@@ -48,7 +48,7 @@ export const RankedOriginProvider = {
 			rank: params.data.rank,
 			position: params.data.position
 		};
-		var persisted = await api.post({ rankedOriginProtectedInput: persistParams })
+		var persisted = await api.postProtectedRankedOrigin({ rankedOriginProtectedInput: persistParams })
 		return {
 			data: {
 				id: persisted.globalId,
@@ -63,7 +63,7 @@ export const RankedOriginProvider = {
 			rank: params.data.rank,
 			position: params.data.position
 		};
-		var persisted = await api.post({ rankedOriginProtectedInput: persistParams })
+		var persisted = await api.postProtectedRankedOrigin({ rankedOriginProtectedInput: persistParams })
 		return {
 			data: {
 				id: persisted.globalId,
@@ -73,7 +73,7 @@ export const RankedOriginProvider = {
 	},
 	updateMany: async () => ({ data: [] }),
 	delete: async <RecordType extends RaRecord = any>({ id, previousData }: DeleteParams<RecordType>) => {
-		const result = await api.delete1({ globalId: String(id) });
+		const result = await api.deleteProtectedRankedOrigin({ globalId: String(id) });
 
 		return {
 			data: {
@@ -83,7 +83,7 @@ export const RankedOriginProvider = {
 		};
 	},
 	deleteMany: async <RecordType extends RaRecord = any>({ ids }: DeleteManyParams<RecordType>) => {
-		var result = await api._delete({
+		var result = await api.deleteProtectedRankedOrigins({
 			globalIds: ids.map(String),
 		});
 		return { data: ids };

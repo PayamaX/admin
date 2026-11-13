@@ -1,11 +1,14 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams } from "react-admin";
 import { RankedOriginProvider } from './modules/RankedOrigins/RankedOriginProvider'
+import { PayamakReportProvider } from './modules/PayamakReports/PayamakReportProvider'
 
 export const dataProvider: DataProvider = {
 	getList: async (resource, params) => {
 		switch (resource) {
 			case 'RankedOrigins':
 				return RankedOriginProvider.getList(params);
+			case 'PayamakReports':
+				return PayamakReportProvider.getList(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
@@ -15,6 +18,8 @@ export const dataProvider: DataProvider = {
 		switch (resource) {
 			case 'RankedOrigins':
 				return RankedOriginProvider.getOne(params);
+			case 'PayamakReports':
+				return PayamakReportProvider.getOne(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
@@ -43,6 +48,8 @@ export const dataProvider: DataProvider = {
 		switch (resource) {
 			case 'RankedOrigins':
 				return RankedOriginProvider.delete(params);
+			case 'PayamakReports':
+				return PayamakReportProvider.delete(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
@@ -51,6 +58,8 @@ export const dataProvider: DataProvider = {
 		switch (resource) {
 			case 'RankedOrigins':
 				return RankedOriginProvider.deleteMany(params);
+			case 'PayamakReports':
+				return PayamakReportProvider.deleteMany(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}
