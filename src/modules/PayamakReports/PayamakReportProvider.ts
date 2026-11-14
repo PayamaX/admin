@@ -7,18 +7,19 @@ const api = new PayamakReportProtectedV1ControllerApi(remoteConnectionConfig);
 export const PayamakReportProvider = {
 	getList: async (params: GetListParams & QueryFunctionContext) => {
 		console.log(params);
-		var theParams: GetProtectedPayamakReportsRequest = { pageable: {}, filter: {} };
+		var theParams: GetProtectedPayamakReportsRequest = {};
 		if (params.pagination) {
-			theParams.pageable = { page: params.pagination?.page, size: params.pagination?.perPage, ...theParams };
+			theParams.page = params.pagination?.page - 1;
+			theParams.size = params.pagination?.perPage;
 		}
 		if (params.sort) {
-			theParams.pageable = { sort: [`${params.sort.field},${params.sort.order}`], ...theParams };
+			theParams.sort = [`${params.sort.field},${params.sort.order}`];
 		}
 		console.log(theParams);
 		const result = await api.getProtectedPayamakReports(theParams);
 		return {
 			data: (result.content?.map((item) => ({ ...item, id: item.globalId })) as unknown as any[]) ?? [],
-			total: result.totalElements ?? 0,
+			total: result.page.totalElements ?? 0,
 		};
 	},
 

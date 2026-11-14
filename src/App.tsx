@@ -10,6 +10,6 @@ import { Dashboard } from './modules/Dashboard';
 export const App = () => (
 	<Admin authProvider={authProvider} dataProvider={dataProvider} layout={Layout} dashboard={Dashboard}>
 		<Resource name="RankedOrigins" options={{ label: "Ranked Origins" }} icon={RankedOriginIcon} list={RankedOrigins} show={RankedOriginDetails} edit={RankedOriginEdit} create={RankedOriginCreate} />
-		<Resource name="PayamakReports" options={{ label: "Payamak Reports" }} icon={RankedOriginIcon} list={PayamakReports} show={PayamakReportDetails} edit={RankedOriginEdit} create={RankedOriginCreate} />
+		<Resource name="PayamakReports" options={{ label: "Payamak Reports" }} icon={RankedOriginIcon} list={PayamakReports} show={PayamakReportDetails} />
 	</Admin>
 );

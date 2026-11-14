@@ -13,7 +13,6 @@ const PayamakReportFilters = [
 export const PayamakReports = () => (
 	<List filters={PayamakReportFilters}>
 		<DataTable bulkActionButtons={<BulkDeleteButtonX api={PayamakReportProvider} />}>
-			<DataTable.Col source="id" abbr="GID" label="ID" />
 			<DataTable.Col source="globalId" abbr="GID" label="Global ID" />
 			<DataTable.Col source="state" label="State" />
 			<DataTable.Col source="origin" label="Origin" />
