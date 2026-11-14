@@ -1,30 +1,28 @@
 #!/usr/bin/env bash
-# On main, PAX_TAG is "main". Otherwise keep PAX_TAG, or use the current branch when it is unset.
+# Prefer the current git branch. Fall back to PAX_TAG when the branch cannot be determined.
 set -eu
 
-branch=""
-if [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then
-  branch=main
-elif [ -n "${GITHUB_HEAD_REF:-}" ]; then
-  branch="$GITHUB_HEAD_REF"
-elif [ -n "${GITHUB_REF_NAME:-}" ]; then
-  branch="$GITHUB_REF_NAME"
-else
-  branch=$(git branch --show-current 2>/dev/null || true)
-fi
+root=$(cd "$(dirname "$0")/../.." && pwd)
 
+branch=$(git -C "$root" branch --show-current 2>/dev/null || true)
 branch=$(printf '%s' "$branch" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
 
-if [ "$branch" = "main" ]; then
-  tag=main
+# Actions checks out a detached commit, so git has no current branch.
+if [ -z "$branch" ]; then
+  if [ -n "${GITHUB_HEAD_REF:-}" ]; then
+    branch=$(printf '%s' "$GITHUB_HEAD_REF" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  elif [ -n "${GITHUB_REF_NAME:-}" ] && [ "${GITHUB_REF:-}" != "${GITHUB_REF#refs/heads/}" ]; then
+    branch=$(printf '%s' "$GITHUB_REF_NAME" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  fi
+fi
+
+if [ -n "$branch" ]; then
+  tag=$branch
 else
   tag=$(printf '%s' "${PAX_TAG:-}" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
   if [ -z "$tag" ]; then
-    if [ -z "$branch" ]; then
-      echo "PAX_TAG is not set and the current git branch could not be determined." >&2
-      exit 1
-    fi
-    tag="$branch"
+    echo "PAX_TAG is not set and the current git branch could not be determined." >&2
+    exit 1
   fi
 fi
 
