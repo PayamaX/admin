@@ -1,11 +1,12 @@
 import { MouseEvent, useState } from "react";
-import { DataTable, DeleteButton, List, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
+import { DataTable, DeleteButton, List, required, SelectInput, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
 import { IconButton, Tooltip } from "@mui/material";
 import FlagIcon from "@mui/icons-material/Flag";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import SnoozeIcon from "@mui/icons-material/Snooze";
-import { BulkDeleteButtonX } from '../../shared/BulkDeleteButtonX'
-import { PayamakReportProvider } from './PayamakReportProvider'
+import { GetProtectedPayamakReportsStateEnum } from "../../api/gen/pro";
+import { BulkDeleteButtonX } from "../../shared/BulkDeleteButtonX";
+import { PayamakReportProvider } from "./PayamakReportProvider";
 
 const FlagCell = () => {
 	const record = useRecordContext();
@@ -113,24 +114,29 @@ const PostponeCell = () => {
 	);
 };
 
+const stateChoices = Object.values(GetProtectedPayamakReportsStateEnum).map((state) => ({
+	id: state,
+	name: state,
+}));
+
+const flaggedChoices = [
+	{ id: "all", name: "All" },
+	{ id: "flagged", name: "Only Flagged" },
+];
 
 const PayamakReportFilters = [
-	<TextInput source="State" label="State" alwaysOn />,
-	<TextInput source="Origin" label="Origin" alwaysOn />,
-	<TextInput source="GlobalID" label="Global ID" />
+	<SelectInput key="onlyFlagged" source="onlyFlagged" label="Flagged" choices={flaggedChoices} validate={required()} alwaysOn />,
+	<SelectInput key="state" source="state" label="State" choices={stateChoices} alwaysOn />,
+	<TextInput key="origin" source="origin" label="Origin" alwaysOn />,
+	<TextInput key="globalId" source="globalId" label="Global ID" alwaysOn />,
 ];
 
 export const PayamakReports = () => (
-	<List filters={PayamakReportFilters}>
+	<List filters={PayamakReportFilters} filterDefaultValues={{ onlyFlagged: "all" }}>
 		<DataTable bulkActionButtons={<BulkDeleteButtonX api={PayamakReportProvider} />}>
 			<DataTable.Col source="globalId" abbr="GID" label="Global ID" />
 			<DataTable.Col source="state" label="State" />
 			<DataTable.Col source="origin" label="Origin" />
-			<DataTable.Col source="body" label="body" />
-			<DataTable.Col source="sha512" label="Sha512" />
-			<DataTable.Col source="reporterUserGlobalId" label="Reporter" />
-			<DataTable.Col source="reporterComment" label="Reporter Comment" />
-			<DataTable.Col source="reviewerComment" label="Reviewer Comment" />
 			<DataTable.Col source="flagged" label="Flagged">
 				<FlagCell />
 			</DataTable.Col>

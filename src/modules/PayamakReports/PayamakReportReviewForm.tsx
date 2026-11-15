@@ -10,7 +10,11 @@ const isDecidedDiagnostics = (value: string): value is DecidedDiagnostics => dia
 
 export const PayamakReportReviewForm = () => {
 	const record = useRecordContext();
-	const globalId = record?.globalId ?? record?.id;
+	if (record == null) {
+		return null;
+	}
+
+	const globalId = record?.globalId
 	if (globalId == null) {
 		return null;
 	}

@@ -1,9 +1,22 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams, GetListParams, QueryFunctionContext } from "react-admin";
-import { GetProtectedPayamakReportsRequest, PayamakReportRuleProcessResultsProtectedV1ControllerApi, PayamakReportsProtectedV1ControllerApi, type PayamakReportPutProtectedInput } from "../../api/gen/pro";
+import { GetProtectedPayamakReportsRequest, GetProtectedPayamakReportsStateEnum, PayamakReportRuleProcessResultsProtectedV1ControllerApi, PayamakReportsProtectedV1ControllerApi, type PayamakReportPutProtectedInput } from "../../api/gen/pro";
 import { remoteConnectionConfig } from '../../RemoteConnectionConfig'
 
 const api = new PayamakReportsProtectedV1ControllerApi(remoteConnectionConfig);
 const ruleProcessResultsApi = new PayamakReportRuleProcessResultsProtectedV1ControllerApi(remoteConnectionConfig);
+
+const reportStates = Object.values(GetProtectedPayamakReportsStateEnum);
+
+const isReportState = (value: unknown): value is GetProtectedPayamakReportsStateEnum =>
+	typeof value === "string" && reportStates.some((state) => state === value);
+
+const readFilterString = (value: unknown) => {
+	if (typeof value !== "string") {
+		return undefined;
+	}
+	const trimmed = value.trim();
+	return trimmed === "" ? undefined : trimmed;
+};
 
 export const PayamakReportProvider = {
 	getList: async (params: GetListParams & QueryFunctionContext) => {
@@ -15,6 +28,22 @@ export const PayamakReportProvider = {
 		}
 		if (params.sort) {
 			theParams.sort = [`${params.sort.field},${params.sort.order}`];
+		}
+		const filter = params.filter ?? {};
+		const states = (Array.isArray(filter.state) ? filter.state : [filter.state]).filter(isReportState);
+		if (states.length > 0) {
+			theParams.state = states;
+		}
+		const globalId = readFilterString(filter.globalId);
+		if (globalId) {
+			theParams.globalId = globalId;
+		}
+		const origin = readFilterString(filter.origin);
+		if (origin) {
+			theParams.origin = origin;
+		}
+		if (filter.onlyFlagged === "flagged" || filter.onlyFlagged === true || filter.onlyFlagged === "true") {
+			theParams.onlyFlagged = true;
 		}
 		console.log(theParams);
 		const result = await api.getProtectedPayamakReports(theParams);
