@@ -1,14 +1,21 @@
-import { Show, SimpleShowLayout, TextField } from "react-admin";
+import { BooleanField, Show, SimpleShowLayout, TextField } from "react-admin";
+import { OriginRankField } from "./OriginRankField";
 
 export const PayamakReportDetails = () => (
 	<Show>
 		<SimpleShowLayout>
-			<TextField source="id" />
 			<TextField source="globalId" label="Global ID" />
-			<TextField source="origin" />
-			<TextField source="rank" />
-			<TextField source="position" />
-			<TextField source="ownerGlobalId" />
+			<TextField source="state" label="State" />
+			<OriginRankField source="origin" label="Origin" />
+			<TextField source="body" label="Body" />
+			<TextField source="sha512" label="Sha512" />
+			<TextField source="reporterUserGlobalId" label="Reporter" />
+			<TextField source="reporterComment" label="Reporter Comment" />
+			<TextField source="reviewerComment" label="Reviewer Comment" />
+			<BooleanField source="flagged" label="Flagged" />
+			<TextField source="detectedDiagnostics" label="Detected Diagnostics" />
+			<TextField source="expectedDiagnostics" label="Expected Diagnostics" />
+			<TextField source="decidedDiagnostics" label="Decided Diagnostics" />
 		</SimpleShowLayout>
 	</Show>
 );

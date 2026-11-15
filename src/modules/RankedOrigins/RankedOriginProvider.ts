@@ -1,5 +1,5 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams, GetListParams, QueryFunctionContext } from "react-admin";
-import { GetProtectedRankedOriginsRequest, RankedOriginProtectedInput, RankedOriginsProtectedV1ControllerApi } from "../../api/gen/pro";
+import { GetProtectedRankedOriginsRequest, RankedOriginProtectedInput, RankedOriginProtectedPortable, RankedOriginsProtectedV1ControllerApi, ResponseError } from "../../api/gen/pro";
 import { remoteConnectionConfig } from '../../RemoteConnectionConfig'
 
 const api = new RankedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
@@ -87,5 +87,22 @@ export const RankedOriginProvider = {
 			globalIds: ids.map(String),
 		});
 		return { data: ids };
+	},
+
+	findByIdentifier: async (identifier: string): Promise<RankedOriginProtectedPortable | null> => {
+		try {
+			return await api.getProtectedRankedOrigin({ identifier });
+		} catch (error) {
+			if (error instanceof ResponseError && error.response.status === 404) {
+				return null;
+			}
+			throw error;
+		}
+	},
+
+	save: async (input: RankedOriginProtectedInput) => {
+		return api.postProtectedRankedOrigin({
+			rankedOriginProtectedInput: input,
+		});
 	},
 };

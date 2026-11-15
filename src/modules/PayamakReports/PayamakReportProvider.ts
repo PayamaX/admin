@@ -58,4 +58,15 @@ export const PayamakReportProvider = {
 		});
 		return { data: ids };
 	},
+
+	setFlagged: async (globalId: string, flagged: boolean) => {
+		return api.patchProtectedPayamakReportFlag({
+			globalId,
+			flagged,
+		});
+	},
+
+	postpone: async (globalId: string) => {
+		return api.patchProtectedPayamakReportPostpone({ globalId });
+	},
 };
