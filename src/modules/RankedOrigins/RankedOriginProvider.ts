@@ -91,7 +91,11 @@ export const RankedOriginProvider = {
 
 	findByIdentifier: async (identifier: string): Promise<RankedOriginProtectedPortable | null> => {
 		try {
-			return await api.getProtectedRankedOrigin({ identifier });
+			const response = await api.getProtectedRankedOriginRaw({ identifier });
+			if (response.raw.status === 204) {
+				return null;
+			}
+			return await response.value();
 		} catch (error) {
 			if (error instanceof ResponseError && error.response.status === 404) {
 				return null;
