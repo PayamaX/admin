@@ -13,28 +13,44 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Load +env
-        run: |
-          cat +env >> $GITHUB_ENV
-
       - name: Check Workspace token
+        id: workspace
         env:
           WORKSPACE_REPO_TOKEN: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           if [ -z "${WORKSPACE_REPO_TOKEN}" ]; then
             echo "::error::Repository secret WORKSPACE_REPO_TOKEN is missing. Create a fine-grained PAT with contents read on PayamaX/Workspace and store it as WORKSPACE_REPO_TOKEN."
             exit 1
           fi
+          if GIT_TERMINAL_PROMPT=0 git -c "http.extraHeader=AUTHORIZATION: bearer ${WORKSPACE_REPO_TOKEN}" \
+            ls-remote --exit-code --heads "${GITHUB_SERVER_URL}/PayamaX/Workspace.git" "refs/heads/${BRANCH}" >/dev/null; then
+            ref="$BRANCH"
+          else
+            status=$?
+            if [ "$status" -eq 2 ]; then
+              ref=main
+            else
+              echo "::error::Could not look up PayamaX/Workspace branch ${BRANCH}."
+              exit "$status"
+            fi
+          fi
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+          echo "Workspace ref: ${ref}"
 
       - name: Checkout Workspace scripts
         uses: actions/checkout@v5
         with:
           repository: PayamaX/Workspace
-          ref: main
+          ref: ${{ steps.workspace.outputs.ref }}
           token: ${{ secrets.WORKSPACE_REPO_TOKEN }}
           path: .payamax-workspace
           persist-credentials: false
           sparse-checkout: .github/scripts
+
+      - name: Load +env
+        run: |
+          cat .payamax-workspace/+env >> $GITHUB_ENV
 
       - name: Resolve PAX_TAG
         run: |
