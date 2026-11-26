@@ -1,7 +1,7 @@
 export const kcClientID = "Admin";
 export const apiClientID = "SWAGGER#1";
 
-const requiredEnvNames = ["PAX_KC_URL", "PAX_KC_REALM", "PAX_API_BASE"] as const;
+const requiredEnvNames = ["PAX_AUTH_REALM_URL", "PAX_API_URL"] as const;
 
 type RequiredEnvName = (typeof requiredEnvNames)[number];
 type RuntimeConfig = Record<RequiredEnvName, string>;
@@ -22,20 +22,42 @@ function readRuntimeConfig(): RuntimeConfig {
 	}
 
 	return {
-		PAX_KC_URL: source!.PAX_KC_URL!.trim(),
-		PAX_KC_REALM: source!.PAX_KC_REALM!.trim(),
-		PAX_API_BASE: source!.PAX_API_BASE!.trim(),
+		PAX_AUTH_REALM_URL: source!.PAX_AUTH_REALM_URL!.trim(),
+		PAX_API_URL: source!.PAX_API_URL!.trim(),
+	};
+}
+
+function keycloakFromRealmUrl(realmUrl: string): { url: string; realm: string } {
+	let parsed: URL;
+	try {
+		parsed = new URL(realmUrl);
+	} catch {
+		throw new Error(`PAX_AUTH_REALM_URL is not a valid URL: ${realmUrl}. Refusing to start.`);
+	}
+
+	const path = parsed.pathname.replace(/\/+$/, "");
+	const match = path.match(/^(.*)\/realms\/([^/]+)$/);
+	if (!match?.[2]) {
+		throw new Error(
+			`PAX_AUTH_REALM_URL must be a Keycloak realm URL ({base}/realms/{realm}): ${realmUrl}. Refusing to start.`,
+		);
+	}
+
+	return {
+		url: `${parsed.origin}${match[1]}`,
+		realm: decodeURIComponent(match[2]),
 	};
 }
 
 const runtimeConfig = readRuntimeConfig();
+const keycloakServer = keycloakFromRealmUrl(runtimeConfig.PAX_AUTH_REALM_URL);
 
 export const kcConfig = {
-	url: runtimeConfig.PAX_KC_URL,
-	realm: runtimeConfig.PAX_KC_REALM,
+	url: keycloakServer.url,
+	realm: keycloakServer.realm,
 	clientId: kcClientID,
 };
 
 export const apiConfig = {
-	basePath: runtimeConfig.PAX_API_BASE,
+	basePath: runtimeConfig.PAX_API_URL,
 };

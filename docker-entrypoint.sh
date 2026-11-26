@@ -2,7 +2,7 @@
 set -eu
 
 missing=""
-for name in PAX_KC_URL PAX_KC_REALM PAX_API_BASE; do
+for name in PAX_AUTH_REALM_URL PAX_API_URL; do
 	eval "value=\${$name-}"
 	if [ -z "$value" ]; then
 		missing="$missing $name"
@@ -27,12 +27,10 @@ json_escape() {
 }
 
 {
-	printf '%s' 'window.__APP_CONFIG__={"PAX_KC_URL":"'
-	json_escape "$PAX_KC_URL"
-	printf '%s' '","PAX_KC_REALM":"'
-	json_escape "$PAX_KC_REALM"
-	printf '%s' '","PAX_API_BASE":"'
-	json_escape "$PAX_API_BASE"
+	printf '%s' 'window.__APP_CONFIG__={"PAX_AUTH_REALM_URL":"'
+	json_escape "$PAX_AUTH_REALM_URL"
+	printf '%s' '","PAX_API_URL":"'
+	json_escape "$PAX_API_URL"
 	printf '%s\n' '"};'
 } > /usr/share/nginx/html/config.js
 
