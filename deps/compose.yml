@@ -139,16 +139,14 @@ services:
     depends_on:
       pgdb:
         condition: service_healthy
+    secrets:
+      - opensearch_password
     healthcheck:
       test:
-        [
-          "CMD",
-          "curl",
-          "-u",
-          "admin:${PAX_OS_EG_PWD}",
-          "-k",
-          "https://localhost:9200",
-        ]
+        - CMD-SHELL
+        - |
+          pw=$$(tr -d '\r\n' < /run/secrets/opensearch_password)
+          curl -fsS -u "admin:$$pw" -k https://localhost:9200
       interval: 30s
       timeout: 10s
       retries: 12
@@ -158,6 +156,8 @@ services:
     image: ghcr.io/payamax/osxui-go:${PAX_TAG}
     container_name: pax__adm__os_ui
     restart: always
+    secrets:
+      - opensearch_password
     depends_on:
       oseg:
         condition: service_healthy
@@ -165,3 +165,7 @@ services:
 volumes:
   pax_adm_vl:
     name: pax__adm__sw_vl
+
+secrets:
+  opensearch_password:
+    file: ./.secrets/opensearch_password
