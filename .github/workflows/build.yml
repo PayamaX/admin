@@ -89,53 +89,53 @@ jobs:
           trap cleanup EXIT
           bash .payamax-workspace/.github/scripts/tag.sh
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
+      # - name: Setup Node.js
+      #   uses: actions/setup-node@v5
+      #   with:
+      #     node-version: 24
+      #     cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      # - name: Install dependencies
+      #   run: npm ci
 
-      - name: Generate client SDKs
-        run: |
-          npm run apiSdkProFileGen
+      # - name: Generate client SDKs
+      #   run: |
+      #     npm run apiSdkProFileGen
 
-      - name: Build React app
-        run: npm run build
+      # - name: Build React app
+      #   run: npm run build
 
-      - name: Login to GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      # - name: Login to GHCR
+      #   uses: docker/login-action@v4
+      #   with:
+      #     registry: ghcr.io
+      #     username: ${{ github.actor }}
+      #     password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v4
+      # - name: Setup Docker Buildx
+      #   uses: docker/setup-buildx-action@v4
 
-      - name: Lowercase repository owner
-        run: |
-          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+      # - name: Lowercase repository owner
+      #   run: |
+      #     echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
 
-      - name: Build and push images
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          provenance: false
-          sbom: false
-          build-args: |
-            BUILD_MODE=CI
-            PAX_ND_VER=${{ env.PAX_ND_VER }}
-            PAX_JDK_VER=${{ env.PAX_JDK_VER }}
-          tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.PAX_TAG }}
+      # - name: Build and push images
+      #   uses: docker/build-push-action@v7
+      #   with:
+      #     context: .
+      #     file: ./Dockerfile
+      #     platforms: linux/amd64,linux/arm64
+      #     push: true
+      #     cache-from: type=gha
+      #     cache-to: type=gha,mode=max
+      #     provenance: false
+      #     sbom: false
+      #     build-args: |
+      #       BUILD_MODE=CI
+      #       PAX_ND_VER=${{ env.PAX_ND_VER }}
+      #       PAX_JDK_VER=${{ env.PAX_JDK_VER }}
+      #     tags: |
+      #       ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.PAX_TAG }}
 
       - name: Trigger Services rebuild
         env:
