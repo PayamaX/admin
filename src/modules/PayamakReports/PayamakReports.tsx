@@ -1,11 +1,12 @@
 import { MouseEvent, useState } from "react";
-import { DataTable, DeleteButton, List, required, SelectInput, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
+import { DataTable, DeleteButton, List, Pagination, required, SelectInput, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
 import { IconButton, Tooltip } from "@mui/material";
 import FlagIcon from "@mui/icons-material/Flag";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import SnoozeIcon from "@mui/icons-material/Snooze";
 import { GetProtectedPayamakReportsStateEnum } from "../../api/gen/pro";
 import { BulkDeleteButtonX } from "../../shared/BulkDeleteButtonX";
+import { PayamakReportBulkReviewForm } from "./PayamakReportBulkReviewForm";
 import { PayamakReportProvider } from "./PayamakReportProvider";
 
 const FlagCell = () => {
@@ -131,8 +132,15 @@ const PayamakReportFilters = [
 	<TextInput key="globalId" source="globalId" label="Global ID" alwaysOn />,
 ];
 
+const PayamakReportListFooter = () => (
+	<>
+		<Pagination />
+		<PayamakReportBulkReviewForm />
+	</>
+);
+
 export const PayamakReports = () => (
-	<List filters={PayamakReportFilters} filterDefaultValues={{ onlyFlagged: "all" }}>
+	<List filters={PayamakReportFilters} filterDefaultValues={{ onlyFlagged: "all" }} pagination={<PayamakReportListFooter />}>
 		<DataTable bulkActionButtons={<BulkDeleteButtonX api={PayamakReportProvider} />}>
 			<DataTable.Col source="globalId" abbr="GID" label="Global ID" />
 			<DataTable.Col source="state" label="State" />
