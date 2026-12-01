@@ -1,13 +1,9 @@
 import { FormEvent, useState } from "react";
 import { useListContext, useNotify, useRefresh, useUnselectAll } from "react-admin";
-import { Button, Divider, MenuItem, Stack, TextField, Typography } from "@mui/material";
-import { PayamakReportPutProtectedInputDecidedDiagnosticsEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
+import { Button, Divider, Stack, TextField, Typography } from "@mui/material";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
+import { DecidedDiagnosticsButtons, decidedDiagnosticRanks, isDecidedDiagnostics } from "./DecidedDiagnosticsButtons";
 import { PayamakReportProvider } from "./PayamakReportProvider";
-
-const diagnosticsChoices = Object.values(PayamakReportPutProtectedInputDecidedDiagnosticsEnum);
-
-const isDecidedDiagnostics = (value: string): value is DecidedDiagnostics => diagnosticsChoices.some((choice) => choice === value);
 
 export const PayamakReportBulkReviewForm = () => {
 	const notify = useNotify();
@@ -19,8 +15,8 @@ export const PayamakReportBulkReviewForm = () => {
 	const [rank, setRank] = useState("");
 	const [pending, setPending] = useState(false);
 
-	const apply = async (event: FormEvent) => {
-		event.preventDefault();
+	const apply = async (event: FormEvent | null, diagnostics = decidedDiagnostics, rankValue = rank) => {
+		event?.preventDefault();
 		if (pending) {
 			return;
 		}
@@ -28,12 +24,12 @@ export const PayamakReportBulkReviewForm = () => {
 			notify("Select at least one report", { type: "warning" });
 			return;
 		}
-		if (!isDecidedDiagnostics(decidedDiagnostics)) {
+		if (!isDecidedDiagnostics(diagnostics)) {
 			notify("Choose decided diagnostics", { type: "warning" });
 			return;
 		}
 
-		const trimmedRank = rank.trim();
+		const trimmedRank = rankValue.trim();
 		let rankNumber: number | null = null;
 		if (trimmedRank !== "") {
 			rankNumber = Number(trimmedRank);
@@ -60,7 +56,7 @@ export const PayamakReportBulkReviewForm = () => {
 		for (const globalId of ids) {
 			try {
 				await PayamakReportProvider.put(globalId, {
-					decidedDiagnostics,
+					decidedDiagnostics: diagnostics,
 					reviewerComment: comment === "" ? null : comment,
 				});
 				updatedReports += 1;
@@ -120,13 +116,18 @@ export const PayamakReportBulkReviewForm = () => {
 				Applies to the selected reports.
 			</Typography>
 			<TextField label="Reviewer Comment" value={reviewerComment} onChange={(event) => setReviewerComment(event.target.value)} multiline minRows={2} autoComplete="off" fullWidth />
-			<TextField select label="Decided Diagnostics" value={decidedDiagnostics} onChange={(event) => setDecidedDiagnostics(event.target.value)} required fullWidth>
-				{diagnosticsChoices.map((choice) => (
-					<MenuItem key={choice} value={choice}>
-						{choice}
-					</MenuItem>
-				))}
-			</TextField>
+			<DecidedDiagnosticsButtons
+				value={decidedDiagnostics}
+				disabled={pending}
+				onChange={(value) => {
+					const nextRank = String(decidedDiagnosticRanks[value]);
+					setDecidedDiagnostics(value);
+					setRank(nextRank);
+					if (selectedIds.length > 0) {
+						void apply(null, value, nextRank);
+					}
+				}}
+			/>
 			<TextField
 				label="Rank (Between 0.0~1.0)"
 				value={rank}
