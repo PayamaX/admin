@@ -9,6 +9,7 @@ import { BulkDeleteButtonX } from "../../shared/BulkDeleteButtonX";
 import { DecidedDiagnosticsButtons, decidedDiagnosticRanks, isDecidedDiagnostics } from "./DecidedDiagnosticsButtons";
 import { PayamakReportBulkReviewForm } from "./PayamakReportBulkReviewForm";
 import { PayamakReportProvider } from "./PayamakReportProvider";
+import { smsDirection } from "./smsDirection";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 
 const smsText = (body: unknown) => (typeof body === "string" ? body : "");
@@ -24,9 +25,11 @@ const PayamakReportTableBody = (props: ComponentProps<typeof DataTableBody>) => 
 const SmsCell = () => {
 	const record = useRecordContext();
 	const sms = smsText(record?.body);
+	const direction = smsDirection(sms);
 	return (
 		<Box
 			component="span"
+			dir={direction}
 			title={sms}
 			sx={{
 				display: "-webkit-box",
@@ -36,6 +39,8 @@ const SmsCell = () => {
 				maxWidth: 420,
 				fontWeight: 500,
 				whiteSpace: "normal",
+				textAlign: "start",
+				unicodeBidi: "isolate",
 			}}
 		>
 			{sms}
