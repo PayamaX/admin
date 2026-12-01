@@ -109,4 +109,10 @@ export const RankedOriginProvider = {
 			rankedOriginProtectedInput: input,
 		});
 	},
+
+	saveMany: async (items: RankedOriginProtectedInput[]) => {
+		return api.postProtectedRankedOrigins({
+			rankedOriginBatchProtectedInput: { items },
+		});
+	},
 };

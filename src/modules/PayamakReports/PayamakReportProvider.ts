@@ -1,5 +1,5 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams, GetListParams, QueryFunctionContext } from "react-admin";
-import { GetProtectedPayamakReportsRequest, GetProtectedPayamakReportsStateEnum, PayamakReportRuleProcessResultsProtectedV1ControllerApi, PayamakReportsProtectedV1ControllerApi, type PayamakReportPutProtectedInput } from "../../api/gen/pro";
+import { GetProtectedPayamakReportsRequest, GetProtectedPayamakReportsStateEnum, PayamakReportRuleProcessResultsProtectedV1ControllerApi, PayamakReportsProtectedV1ControllerApi, type PayamakReportBatchPutProtectedInput, type PayamakReportPutProtectedInput } from "../../api/gen/pro";
 import { remoteConnectionConfig } from '../../RemoteConnectionConfig'
 
 const api = new PayamakReportsProtectedV1ControllerApi(remoteConnectionConfig);
@@ -110,6 +110,12 @@ export const PayamakReportProvider = {
 		return api.putProtectedPayamakReport({
 			globalId,
 			payamakReportPutProtectedInput: input,
+		});
+	},
+
+	putMany: async (input: PayamakReportBatchPutProtectedInput) => {
+		return api.putProtectedPayamakReports({
+			payamakReportBatchPutProtectedInput: input,
 		});
 	},
 };

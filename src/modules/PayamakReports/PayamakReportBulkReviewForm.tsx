@@ -54,62 +54,49 @@ export const PayamakReportBulkReviewForm = () => {
 			),
 		];
 		const comment = reviewerComment.trim();
+		const rankItems = rankNumber == null ? [] : origins.map((origin) => ({ origin, rank: rankNumber }));
 		setPending(true);
 
-		let updatedReports = 0;
-		for (const globalId of ids) {
-			try {
-				await PayamakReportProvider.put(globalId, {
-					decidedDiagnostics,
-					reviewerComment: comment === "" ? null : comment,
-				});
-				updatedReports += 1;
-			} catch {
-				// Counted below as a report that was not updated.
-			}
+		let reportsUpdated = false;
+		let ranksUpdated = false;
+		try {
+			await PayamakReportProvider.putMany({
+				globalIds: ids,
+				decidedDiagnostics,
+				reviewerComment: comment === "" ? null : comment,
+			});
+			reportsUpdated = true;
+		} catch {
+			reportsUpdated = false;
 		}
 
-		let updatedRanks = 0;
-		let rankFailures = 0;
-		if (rankNumber != null) {
-			for (const origin of origins) {
-				try {
-					const existing = await RankedOriginProvider.findByIdentifier(origin);
-					const rankedOrigin = existing?.globalId ? existing : null;
-					const previousRank = rankedOrigin?.rank != null ? rankedOrigin.rank : null;
-					if (previousRank === rankNumber) {
-						continue;
-					}
-					await RankedOriginProvider.save({
-						globalId: rankedOrigin?.globalId ?? null,
-						origin,
-						rank: rankNumber,
-						position: rankedOrigin?.position ?? 0,
-						comment: rankedOrigin?.comment ?? null,
-						ownerGlobalId: rankedOrigin?.ownerGlobalId ?? null,
-					});
-					updatedRanks += 1;
-				} catch {
-					rankFailures += 1;
-				}
+		if (rankItems.length > 0) {
+			try {
+				await RankedOriginProvider.saveMany(rankItems);
+				ranksUpdated = true;
+			} catch {
+				ranksUpdated = false;
 			}
 		}
 
 		setPending(false);
-		refresh();
-
-		const reportFailures = ids.length - updatedReports;
-		if (reportFailures === 0 && rankFailures === 0) {
+		if (reportsUpdated || ranksUpdated) {
+			refresh();
+		}
+		if (reportsUpdated && (rankItems.length === 0 || ranksUpdated)) {
 			unselectAll();
-			notify(updatedRanks > 0 ? `Updated ${updatedReports} reports and ${updatedRanks} ranks` : `Updated ${updatedReports} reports`, { type: "info" });
+			notify(ranksUpdated ? `Updated ${ids.length} reports and ${rankItems.length} ranks` : `Updated ${ids.length} reports`, { type: "info" });
 			return;
 		}
-		if (updatedReports === 0 && updatedRanks === 0) {
-			notify("Could not update the selected reports", { type: "error" });
+		if (reportsUpdated) {
+			notify("Reports saved, but could not update the ranks", { type: "error" });
 			return;
 		}
-		const rankNote = rankFailures > 0 ? `, and ${rankFailures} ranks failed` : updatedRanks > 0 ? `, and updated ${updatedRanks} ranks` : "";
-		notify(`Updated ${updatedReports} of ${ids.length} reports${rankNote}`, { type: "warning" });
+		if (ranksUpdated) {
+			notify("Ranks updated, but could not update the reports", { type: "error" });
+			return;
+		}
+		notify("Could not update the selected reports", { type: "error" });
 	};
 
 	return (
