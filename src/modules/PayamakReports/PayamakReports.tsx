@@ -255,16 +255,16 @@ export const PayamakReports = () => (
 			</DataTable.Col>
 			<DataTable.Col source="state" label="State" />
 			<DataTable.Col source="origin" label="Origin" />
+			<DataTable.Col source="detectedDiagnostics" label="Detected Diagnostics" />
+			<DataTable.Col source="expectedDiagnostics" label="Expected Diagnostics" />
+			<DataTable.Col source="decidedDiagnostics" label="Decided Diagnostics">
+				<DecidedDiagnosticsCell />
+			</DataTable.Col>
 			<DataTable.Col source="flagged" label="Flagged">
 				<FlagCell />
 			</DataTable.Col>
 			<DataTable.Col label="Postpone" disableSort>
 				<PostponeCell />
-			</DataTable.Col>
-			<DataTable.Col source="detectedDiagnostics" label="Detected Diagnostics" />
-			<DataTable.Col source="expectedDiagnostics" label="Expected Diagnostics" />
-			<DataTable.Col source="decidedDiagnostics" label="Decided Diagnostics">
-				<DecidedDiagnosticsCell />
 			</DataTable.Col>
 			<DataTable.Col>
 				<DeleteButton mutationMode="pessimistic" />
