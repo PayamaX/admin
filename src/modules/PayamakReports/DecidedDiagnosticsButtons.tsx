@@ -23,18 +23,27 @@ export const DecidedDiagnosticsButtons = ({
 	value,
 	onChange,
 	disabled,
+	showLabel = true,
+	size = "medium",
+	fullWidth = true,
 }: {
 	value: string;
 	onChange: (value: DecidedDiagnostics) => void;
 	disabled?: boolean;
+	showLabel?: boolean;
+	size?: "small" | "medium";
+	fullWidth?: boolean;
 }) => (
 	<Stack spacing={0.5}>
-		<Typography variant="body2" color="text.secondary">
-			Decided Diagnostics
-		</Typography>
+		{showLabel && (
+			<Typography variant="body2" color="text.secondary">
+				Decided Diagnostics
+			</Typography>
+		)}
 		<ToggleButtonGroup
 			exclusive
-			fullWidth
+			fullWidth={fullWidth}
+			size={size}
 			value={value === "" ? null : value}
 			disabled={disabled}
 			onChange={(_event, next: string | null) => {

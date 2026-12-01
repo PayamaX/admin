@@ -4,10 +4,12 @@ import { Box, IconButton, Tooltip } from "@mui/material";
 import FlagIcon from "@mui/icons-material/Flag";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import SnoozeIcon from "@mui/icons-material/Snooze";
-import { GetProtectedPayamakReportsStateEnum } from "../../api/gen/pro";
+import { GetProtectedPayamakReportsStateEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
 import { BulkDeleteButtonX } from "../../shared/BulkDeleteButtonX";
+import { DecidedDiagnosticsButtons, decidedDiagnosticRanks, isDecidedDiagnostics } from "./DecidedDiagnosticsButtons";
 import { PayamakReportBulkReviewForm } from "./PayamakReportBulkReviewForm";
 import { PayamakReportProvider } from "./PayamakReportProvider";
+import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 
 const smsText = (body: unknown) => (typeof body === "string" ? body : "");
 
@@ -147,6 +149,75 @@ const PostponeCell = () => {
 	);
 };
 
+const DecidedDiagnosticsCell = () => {
+	const record = useRecordContext();
+	const notify = useNotify();
+	const refresh = useRefresh();
+	const [pending, setPending] = useState(false);
+
+	if (!record) {
+		return null;
+	}
+
+	const current = typeof record.decidedDiagnostics === "string" && isDecidedDiagnostics(record.decidedDiagnostics) ? record.decidedDiagnostics : "";
+
+	const choose = async (value: DecidedDiagnostics) => {
+		if (pending || !isDecidedDiagnostics(value) || value === current) {
+			return;
+		}
+		const globalId = record.globalId ?? record.id;
+		if (globalId == null) {
+			return;
+		}
+		const origin = typeof record.origin === "string" ? record.origin.trim() : "";
+		const reviewerComment = typeof record.reviewerComment === "string" && record.reviewerComment.trim() !== "" ? record.reviewerComment.trim() : null;
+		setPending(true);
+		try {
+			await PayamakReportProvider.put(String(globalId), {
+				decidedDiagnostics: value,
+				reviewerComment,
+			});
+		} catch {
+			notify("Could not update the report", { type: "error" });
+			setPending(false);
+			return;
+		}
+
+		if (origin !== "") {
+			try {
+				const rankNumber = decidedDiagnosticRanks[value];
+				const existing = await RankedOriginProvider.findByIdentifier(origin);
+				const rankedOrigin = existing?.globalId ? existing : null;
+				const previousRank = rankedOrigin?.rank != null ? rankedOrigin.rank : null;
+				if (previousRank !== rankNumber) {
+					await RankedOriginProvider.save({
+						globalId: rankedOrigin?.globalId ?? null,
+						origin,
+						rank: rankNumber,
+						position: rankedOrigin?.position ?? 0,
+						comment: rankedOrigin?.comment ?? null,
+						ownerGlobalId: rankedOrigin?.ownerGlobalId ?? null,
+					});
+				}
+			} catch {
+				notify("Report saved, but could not update the rank", { type: "error" });
+				refresh();
+				setPending(false);
+				return;
+			}
+		}
+
+		refresh();
+		setPending(false);
+	};
+
+	return (
+		<Box onClick={(event) => event.stopPropagation()}>
+			<DecidedDiagnosticsButtons value={current} disabled={pending} showLabel={false} size="small" fullWidth={false} onChange={(value) => void choose(value)} />
+		</Box>
+	);
+};
+
 const stateChoices = Object.values(GetProtectedPayamakReportsStateEnum).map((state) => ({
 	id: state,
 	name: state,
@@ -188,7 +259,9 @@ export const PayamakReports = () => (
 			</DataTable.Col>
 			<DataTable.Col source="detectedDiagnostics" label="Detected Diagnostics" />
 			<DataTable.Col source="expectedDiagnostics" label="Expected Diagnostics" />
-			<DataTable.Col source="decidedDiagnostics" label="Decided Diagnostics" />
+			<DataTable.Col source="decidedDiagnostics" label="Decided Diagnostics">
+				<DecidedDiagnosticsCell />
+			</DataTable.Col>
 			<DataTable.Col>
 				<DeleteButton mutationMode="pessimistic" />
 			</DataTable.Col>
