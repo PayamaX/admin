@@ -1,6 +1,6 @@
-import { MouseEvent, useState } from "react";
-import { DataTable, DeleteButton, List, Pagination, required, SelectInput, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
-import { IconButton, Tooltip } from "@mui/material";
+import { ComponentProps, MouseEvent, useState } from "react";
+import { DataTable, DataTableBody, DataTableRow, DeleteButton, List, Pagination, required, SelectInput, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
+import { Box, IconButton, Tooltip } from "@mui/material";
 import FlagIcon from "@mui/icons-material/Flag";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import SnoozeIcon from "@mui/icons-material/Snooze";
@@ -8,6 +8,38 @@ import { GetProtectedPayamakReportsStateEnum } from "../../api/gen/pro";
 import { BulkDeleteButtonX } from "../../shared/BulkDeleteButtonX";
 import { PayamakReportBulkReviewForm } from "./PayamakReportBulkReviewForm";
 import { PayamakReportProvider } from "./PayamakReportProvider";
+
+const smsText = (record: { body?: unknown } | undefined) => (typeof record?.body === "string" ? record.body : "");
+
+const PayamakReportRow = (props: ComponentProps<typeof DataTableRow>) => {
+	const record = useRecordContext();
+	const sms = smsText(record);
+	return <DataTableRow {...props} title={sms === "" ? undefined : sms} />;
+};
+
+const PayamakReportTableBody = (props: ComponentProps<typeof DataTableBody>) => <DataTableBody {...props} row={PayamakReportRow} />;
+
+const SmsCell = () => {
+	const record = useRecordContext();
+	const sms = smsText(record);
+	return (
+		<Box
+			component="span"
+			title={sms}
+			sx={{
+				display: "-webkit-box",
+				WebkitLineClamp: 2,
+				WebkitBoxOrient: "vertical",
+				overflow: "hidden",
+				maxWidth: 420,
+				fontWeight: 500,
+				whiteSpace: "normal",
+			}}
+		>
+			{sms}
+		</Box>
+	);
+};
 
 const FlagCell = () => {
 	const record = useRecordContext();
@@ -141,7 +173,10 @@ const PayamakReportListFooter = () => (
 
 export const PayamakReports = () => (
 	<List filters={PayamakReportFilters} filterDefaultValues={{ onlyFlagged: "all" }} pagination={<PayamakReportListFooter />}>
-		<DataTable bulkActionButtons={<BulkDeleteButtonX api={PayamakReportProvider} />}>
+		<DataTable body={PayamakReportTableBody} bulkActionButtons={<BulkDeleteButtonX api={PayamakReportProvider} />}>
+			<DataTable.Col source="body" label="SMS" disableSort>
+				<SmsCell />
+			</DataTable.Col>
 			<DataTable.Col source="globalId" abbr="GID" label="Global ID" />
 			<DataTable.Col source="state" label="State" />
 			<DataTable.Col source="origin" label="Origin" />
