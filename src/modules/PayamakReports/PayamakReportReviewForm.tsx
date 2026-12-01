@@ -1,7 +1,8 @@
-import { FormEvent, MouseEvent, useState } from "react";
+import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import { useDataProvider, useNotify, useRecordContext, useRedirect, useRefresh } from "react-admin";
 import { Button, Divider, MenuItem, Stack, TextField, Typography } from "@mui/material";
-import { GetProtectedPayamakReportsStateEnum, PayamakReportPutProtectedInputDecidedDiagnosticsEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
+import { GetProtectedPayamakReportsStateEnum, PayamakReportPutProtectedInputDecidedDiagnosticsEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics, type RankedOriginProtectedPortable } from "../../api/gen/pro";
+import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 import { PayamakReportProvider } from "./PayamakReportProvider";
 
 const diagnosticsChoices = Object.values(PayamakReportPutProtectedInputDecidedDiagnosticsEnum);
@@ -21,11 +22,13 @@ export const PayamakReportReviewForm = () => {
 
 	const reviewerComment = typeof record.reviewerComment === "string" ? record.reviewerComment : "";
 	const decidedDiagnostics = typeof record.decidedDiagnostics === "string" && isDecidedDiagnostics(record.decidedDiagnostics) ? record.decidedDiagnostics : "";
+	const origin = typeof record.origin === "string" ? record.origin : "";
 
 	return (
 		<PayamakReportReviewFields
-			key={`${String(globalId)}:${reviewerComment}:${decidedDiagnostics}`}
+			key={`${String(globalId)}:${reviewerComment}:${decidedDiagnostics}:${origin}`}
 			globalId={String(globalId)}
+			origin={origin}
 			reviewerComment={reviewerComment}
 			decidedDiagnostics={decidedDiagnostics}
 		/>
@@ -34,10 +37,12 @@ export const PayamakReportReviewForm = () => {
 
 const PayamakReportReviewFields = ({
 	globalId,
+	origin,
 	reviewerComment: initialReviewerComment,
 	decidedDiagnostics: initialDecidedDiagnostics,
 }: {
 	globalId: string;
+	origin: string;
 	reviewerComment: string;
 	decidedDiagnostics: string;
 }) => {
@@ -47,7 +52,49 @@ const PayamakReportReviewFields = ({
 	const dataProvider = useDataProvider();
 	const [reviewerComment, setReviewerComment] = useState(initialReviewerComment);
 	const [decidedDiagnostics, setDecidedDiagnostics] = useState(initialDecidedDiagnostics);
+	const [rank, setRank] = useState("");
+	const [previousRank, setPreviousRank] = useState<number | null>(null);
+	const [rankedOrigin, setRankedOrigin] = useState<RankedOriginProtectedPortable | null>(null);
+	const [rankReady, setRankReady] = useState(origin === "");
 	const [pending, setPending] = useState(false);
+
+	useEffect(() => {
+		if (!origin) {
+			setRankedOrigin(null);
+			setPreviousRank(null);
+			setRank("");
+			setRankReady(true);
+			return;
+		}
+
+		let cancelled = false;
+		setRankReady(false);
+		RankedOriginProvider.findByIdentifier(origin)
+			.then((result) => {
+				if (cancelled) {
+					return;
+				}
+				const existing = result?.globalId ? result : null;
+				setRankedOrigin(existing);
+				setPreviousRank(existing?.rank != null ? existing.rank : null);
+				setRank(existing?.rank != null ? String(existing.rank) : "");
+				setRankReady(true);
+			})
+			.catch(() => {
+				if (cancelled) {
+					return;
+				}
+				setRankedOrigin(null);
+				setPreviousRank(null);
+				setRank("");
+				setRankReady(false);
+				notify("Could not load the origin rank", { type: "error" });
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [notify, origin]);
 
 	const save = async (event: FormEvent | MouseEvent<HTMLButtonElement>, mode: "return" | "next") => {
 		event.preventDefault();
@@ -56,6 +103,21 @@ const PayamakReportReviewFields = ({
 		}
 		if (!isDecidedDiagnostics(decidedDiagnostics)) {
 			notify("Choose decided diagnostics", { type: "warning" });
+			return;
+		}
+
+		const trimmedRank = rank.trim();
+		let rankNumber: number | null = null;
+		if (trimmedRank !== "") {
+			rankNumber = Number(trimmedRank);
+			if (!Number.isFinite(rankNumber) || rankNumber < 0 || rankNumber > 1) {
+				notify("Rank must be between 0.0 and 1.0", { type: "warning" });
+				return;
+			}
+		}
+		const shouldSaveRank = rankNumber != null && rankNumber !== previousRank;
+		if (shouldSaveRank && !origin) {
+			notify("This report has no origin to rank", { type: "warning" });
 			return;
 		}
 
@@ -72,7 +134,25 @@ const PayamakReportReviewFields = ({
 			return;
 		}
 
-		notify("Report updated", { type: "info" });
+		if (shouldSaveRank && rankNumber != null) {
+			try {
+				await RankedOriginProvider.save({
+					globalId: rankedOrigin?.globalId ?? null,
+					origin,
+					rank: rankNumber,
+					position: rankedOrigin?.position ?? 0,
+					comment: rankedOrigin?.comment ?? null,
+					ownerGlobalId: rankedOrigin?.ownerGlobalId ?? null,
+				});
+				setPreviousRank(rankNumber);
+			} catch {
+				notify("Report saved, but could not update the rank", { type: "error" });
+				setPending(false);
+				return;
+			}
+		}
+
+		notify(shouldSaveRank ? "Report and rank updated" : "Report updated", { type: "info" });
 		try {
 			if (mode === "return") {
 				redirect("list", "PayamakReports");
@@ -114,6 +194,15 @@ const PayamakReportReviewFields = ({
 					</MenuItem>
 				))}
 			</TextField>
+			<TextField
+				label="Rank (Between 0.0~1.0)"
+				value={rank}
+				onChange={(event) => setRank(event.target.value)}
+				type="number"
+				slotProps={{ htmlInput: { min: 0, max: 1, step: "0.1" } }}
+				disabled={pending || !origin || !rankReady}
+				fullWidth
+			/>
 			<Stack direction="row" spacing={1}>
 				<Button type="submit" variant="contained" disabled={pending}>
 					Save and return
