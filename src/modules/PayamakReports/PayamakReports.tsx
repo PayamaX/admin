@@ -9,11 +9,11 @@ import { BulkDeleteButtonX } from "../../shared/BulkDeleteButtonX";
 import { PayamakReportBulkReviewForm } from "./PayamakReportBulkReviewForm";
 import { PayamakReportProvider } from "./PayamakReportProvider";
 
-const smsText = (record: { body?: unknown } | undefined) => (typeof record?.body === "string" ? record.body : "");
+const smsText = (body: unknown) => (typeof body === "string" ? body : "");
 
 const PayamakReportRow = (props: ComponentProps<typeof DataTableRow>) => {
 	const record = useRecordContext();
-	const sms = smsText(record);
+	const sms = smsText(record?.body);
 	return <DataTableRow {...props} title={sms === "" ? undefined : sms} />;
 };
 
@@ -21,7 +21,7 @@ const PayamakReportTableBody = (props: ComponentProps<typeof DataTableBody>) => 
 
 const SmsCell = () => {
 	const record = useRecordContext();
-	const sms = smsText(record);
+	const sms = smsText(record?.body);
 	return (
 		<Box
 			component="span"
