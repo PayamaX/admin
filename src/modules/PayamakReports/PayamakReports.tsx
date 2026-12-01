@@ -248,7 +248,6 @@ export const PayamakReports = () => (
 			<DataTable.Col source="body" label="SMS" disableSort>
 				<SmsCell />
 			</DataTable.Col>
-			<DataTable.Col source="globalId" abbr="GID" label="Global ID" />
 			<DataTable.Col source="state" label="State" />
 			<DataTable.Col source="origin" label="Origin" />
 			<DataTable.Col source="flagged" label="Flagged">
