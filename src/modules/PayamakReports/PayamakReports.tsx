@@ -1,5 +1,5 @@
 import { ComponentProps, MouseEvent, useState } from "react";
-import { DataTable, DataTableBody, DataTableRow, DeleteButton, List, Pagination, required, SelectInput, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
+import { DataTable, DataTableBody, DataTableRow, DeleteButton, List, Pagination, SelectInput, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
 import { Box, IconButton, Tooltip } from "@mui/material";
 import FlagIcon from "@mui/icons-material/Flag";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
@@ -228,13 +228,14 @@ const stateChoices = Object.values(GetProtectedPayamakReportsStateEnum).map((sta
 	name: state,
 }));
 
-const flaggedChoices = [
-	{ id: "all", name: "All" },
-	{ id: "flagged", name: "Only Flagged" },
+const triStateChoices = [
+	{ id: "true", name: "True" },
+	{ id: "false", name: "False" },
 ];
 
 const PayamakReportFilters = [
-	<SelectInput key="onlyFlagged" source="onlyFlagged" label="Flagged" choices={flaggedChoices} validate={required()} alwaysOn />,
+	<SelectInput key="flagged" source="flagged" label="Flagged" choices={triStateChoices} emptyText="Null" alwaysOn />,
+	<SelectInput key="equalDiagnostics" source="equalDiagnostics" label="Equal Diagnostics" choices={triStateChoices} emptyText="Null" alwaysOn />,
 	<SelectInput key="state" source="state" label="State" choices={stateChoices} alwaysOn />,
 	<TextInput key="origin" source="origin" label="Origin" alwaysOn />,
 	<TextInput key="globalId" source="globalId" label="Global ID" alwaysOn />,
@@ -248,7 +249,7 @@ const PayamakReportListFooter = () => (
 );
 
 export const PayamakReports = () => (
-	<List filters={PayamakReportFilters} filterDefaultValues={{ onlyFlagged: "all" }} pagination={<PayamakReportListFooter />}>
+	<List filters={PayamakReportFilters} pagination={<PayamakReportListFooter />}>
 		<DataTable body={PayamakReportTableBody} bulkActionButtons={<BulkDeleteButtonX api={PayamakReportProvider} />}>
 			<DataTable.Col source="body" label="SMS" disableSort>
 				<SmsCell />

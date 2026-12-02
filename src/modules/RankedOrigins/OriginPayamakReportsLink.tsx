@@ -4,8 +4,8 @@ import { Link } from "@mui/material";
 
 const payamakReportsByOrigin = (origin: string) => {
 	const search = new URLSearchParams({
-		filter: JSON.stringify({ origin, onlyFlagged: "all" }),
-		displayedFilters: JSON.stringify({ origin: true, onlyFlagged: true }),
+		filter: JSON.stringify({ origin }),
+		displayedFilters: JSON.stringify({ origin: true }),
 	});
 	return `/PayamakReports?${search.toString()}`;
 };

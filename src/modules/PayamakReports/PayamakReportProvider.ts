@@ -10,6 +10,16 @@ const reportStates = Object.values(GetProtectedPayamakReportsStateEnum);
 const isReportState = (value: unknown): value is GetProtectedPayamakReportsStateEnum =>
 	typeof value === "string" && reportStates.some((state) => state === value);
 
+const readOptionalBoolean = (value: unknown) => {
+	if (value === true || value === "true") {
+		return true;
+	}
+	if (value === false || value === "false") {
+		return false;
+	}
+	return undefined;
+};
+
 const readFilterString = (value: unknown) => {
 	if (typeof value !== "string") {
 		return undefined;
@@ -42,8 +52,13 @@ export const PayamakReportProvider = {
 		if (origin) {
 			theParams.origin = origin;
 		}
-		if (filter.onlyFlagged === "flagged" || filter.onlyFlagged === true || filter.onlyFlagged === "true") {
-			theParams.onlyFlagged = true;
+		const flagged = readOptionalBoolean(filter.flagged);
+		if (flagged !== undefined) {
+			theParams.flagged = flagged;
+		}
+		const equalDiagnostics = readOptionalBoolean(filter.equalDiagnostics);
+		if (equalDiagnostics !== undefined) {
+			theParams.equalDiagnostics = equalDiagnostics;
 		}
 		console.log(theParams);
 		const result = await api.getProtectedPayamakReports(theParams);
