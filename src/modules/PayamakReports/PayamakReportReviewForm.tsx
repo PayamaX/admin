@@ -1,6 +1,6 @@
 import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import { useDataProvider, useNotify, useRecordContext, useRedirect, useRefresh } from "react-admin";
-import { Button, Divider, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { Button, Divider, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography } from "@mui/material";
 import { GetProtectedPayamakReportsStateEnum, PayamakReportPutProtectedInputDecidedDiagnosticsEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics, type RankedOriginProtectedPortable } from "../../api/gen/pro";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 import { PayamakReportProvider } from "./PayamakReportProvider";
@@ -186,13 +186,21 @@ const PayamakReportReviewFields = ({
 			<Divider />
 			<Typography variant="subtitle1">Review</Typography>
 			<TextField label="Reviewer Comment" value={reviewerComment} onChange={(event) => setReviewerComment(event.target.value)} multiline minRows={2} autoComplete="off" fullWidth />
-			<TextField select label="Decided Diagnostics" value={decidedDiagnostics} onChange={(event) => setDecidedDiagnostics(event.target.value)} required fullWidth>
-				{diagnosticsChoices.map((choice) => (
-					<MenuItem key={choice} value={choice}>
-						{choice}
-					</MenuItem>
-				))}
-			</TextField>
+			<FormControl fullWidth required>
+				<InputLabel id="payamak-report-decided-diagnostics">Decided Diagnostics</InputLabel>
+				<Select
+					labelId="payamak-report-decided-diagnostics"
+					label="Decided Diagnostics"
+					value={decidedDiagnostics}
+					onChange={(event) => setDecidedDiagnostics(event.target.value)}
+				>
+					{diagnosticsChoices.map((choice) => (
+						<MenuItem key={choice} value={choice}>
+							{choice}
+						</MenuItem>
+					))}
+				</Select>
+			</FormControl>
 			<TextField
 				label="Rank (Between 0.0~1.0)"
 				value={rank}
