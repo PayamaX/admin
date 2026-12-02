@@ -54,7 +54,7 @@ export const PayamakReportBulkReviewForm = () => {
 			),
 		];
 		const comment = reviewerComment.trim();
-		const rankItems = rankNumber == null ? [] : origins.map((origin) => ({ origin, rank: rankNumber }));
+		const rankItems = rankNumber == null ? [] : origins.map((origin) => ({ origin, rank: rankNumber, position: 0, comment: comment }));
 		setPending(true);
 
 		let reportsUpdated = false;
