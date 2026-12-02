@@ -10,28 +10,28 @@ import { DecidedDiagnosticsButtons, decidedDiagnosticRanks, isDecidedDiagnostics
 import { PayamakReportBulkReviewForm } from "./PayamakReportBulkReviewForm";
 import { PayamakReportProvider } from "./PayamakReportProvider";
 import { OriginPayamakReportsLink } from "../RankedOrigins/OriginPayamakReportsLink";
-import { smsDirection } from "./smsDirection";
+import { TextDirection } from "./TextDirection";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 
-const smsText = (body: unknown) => (typeof body === "string" ? body : "");
+const payamakText = (body: unknown) => (typeof body === "string" ? body : "");
 
 const PayamakReportRow = (props: ComponentProps<typeof DataTableRow>) => {
 	const record = useRecordContext();
-	const sms = smsText(record?.body);
-	return <DataTableRow {...props} title={sms === "" ? undefined : sms} />;
+	const payamak = payamakText(record?.body);
+	return <DataTableRow {...props} title={payamak === "" ? undefined : payamak} />;
 };
 
 const PayamakReportTableBody = (props: ComponentProps<typeof DataTableBody>) => <DataTableBody {...props} row={PayamakReportRow} />;
 
-const SmsCell = () => {
+const PayamakCell = () => {
 	const record = useRecordContext();
-	const sms = smsText(record?.body);
-	const direction = smsDirection(sms);
+	const payamak = payamakText(record?.body);
+	const direction = TextDirection(payamak);
 	return (
 		<Box
 			component="span"
 			dir={direction}
-			title={sms}
+			title={payamak}
 			sx={{
 				display: "-webkit-box",
 				WebkitLineClamp: 2,
@@ -44,7 +44,7 @@ const SmsCell = () => {
 				unicodeBidi: "isolate",
 			}}
 		>
-			{sms}
+			{payamak}
 		</Box>
 	);
 };
@@ -251,8 +251,8 @@ const PayamakReportListFooter = () => (
 export const PayamakReports = () => (
 	<List filters={PayamakReportFilters} pagination={<PayamakReportListFooter />}>
 		<DataTable body={PayamakReportTableBody} bulkActionButtons={<BulkDeleteButtonX api={PayamakReportProvider} />}>
-			<DataTable.Col source="body" label="SMS" disableSort>
-				<SmsCell />
+			<DataTable.Col source="body" label="Payamak" disableSort>
+				<PayamakCell />
 			</DataTable.Col>
 			<DataTable.Col source="state" label="State" />
 			<DataTable.Col source="origin" label="Origin">
