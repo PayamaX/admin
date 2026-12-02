@@ -1,7 +1,7 @@
 import { Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { PayamakReportPutProtectedInputDecidedDiagnosticsEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
 
-const { Spam, Useful, Important } = PayamakReportPutProtectedInputDecidedDiagnosticsEnum;
+const { Spam, Useful, Unknown, Important } = PayamakReportPutProtectedInputDecidedDiagnosticsEnum;
 
 const diagnosticsChoices = Object.values(PayamakReportPutProtectedInputDecidedDiagnosticsEnum);
 
@@ -9,6 +9,7 @@ export const isDecidedDiagnostics = (value: string): value is DecidedDiagnostics
 
 export const decidedDiagnosticRanks: Record<DecidedDiagnostics, number> = {
 	[Spam]: 0,
+	[Unknown]: 0.5,
 	[Useful]: 0.7,
 	[Important]: 1,
 };

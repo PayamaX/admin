@@ -134,7 +134,6 @@ const PayamakReportReviewFields = ({
 		if (shouldSaveRank && rankNumber != null) {
 			try {
 				await RankedOriginProvider.save({
-					globalId: rankedOrigin?.globalId ?? null,
 					origin,
 					rank: rankNumber,
 					position: rankedOrigin?.position ?? 0,

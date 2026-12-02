@@ -116,7 +116,6 @@ const RankOriginDialog = ({
 		setPending(true);
 		try {
 			const saved = await RankedOriginProvider.save({
-				globalId: ranked?.globalId ?? null,
 				origin,
 				rank: rankNumber,
 				position: positionNumber,

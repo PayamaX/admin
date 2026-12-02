@@ -7,12 +7,13 @@ const api = new RankedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
 export const RankedOriginProvider = {
 	getList: async (params: GetListParams & QueryFunctionContext) => {
 		console.log(params);
-		var theParams: GetProtectedRankedOriginsRequest = { pageable: {} };
+		var theParams: GetProtectedRankedOriginsRequest = {};
 		if (params.pagination) {
-			theParams.pageable = { page: params.pagination?.page, size: params.pagination?.perPage, ...theParams };
+			theParams.page = params.pagination.page;
+			theParams.size = params.pagination?.perPage;
 		}
 		if (params.sort) {
-			theParams.pageable = { sort: [`${params.sort.field},${params.sort.order}`], ...theParams };
+			theParams.sort = [`${params.sort.field},${params.sort.order}`];
 		}
 		console.log(theParams);
 		const result = await api.getProtectedRankedOrigins(theParams);
@@ -43,7 +44,6 @@ export const RankedOriginProvider = {
 	getManyReference: async () => ({ data: [], total: 0 }),
 	create: async <RecordType extends RaRecord = any>(params: CreateParams) => {
 		var persistParams: RankedOriginProtectedInput = {
-			globalId: null,
 			origin: params.data.origin,
 			rank: params.data.rank,
 			position: params.data.position
@@ -58,7 +58,6 @@ export const RankedOriginProvider = {
 	},
 	update: async <RecordType extends RaRecord = any>(params: UpdateParams) => {
 		var persistParams: RankedOriginProtectedInput = {
-			globalId: null,
 			origin: params.data.origin,
 			rank: params.data.rank,
 			position: params.data.position

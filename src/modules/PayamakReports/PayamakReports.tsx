@@ -196,7 +196,6 @@ const DecidedDiagnosticsCell = () => {
 				const previousRank = rankedOrigin?.rank != null ? rankedOrigin.rank : null;
 				if (previousRank !== rankNumber) {
 					await RankedOriginProvider.save({
-						globalId: rankedOrigin?.globalId ?? null,
 						origin,
 						rank: rankNumber,
 						position: rankedOrigin?.position ?? 0,
