@@ -9,7 +9,7 @@ export const RankedOriginProvider = {
 		console.log(params);
 		var theParams: GetProtectedRankedOriginsRequest = {};
 		if (params.pagination) {
-			theParams.page = params.pagination.page;
+			theParams.page = params.pagination.page - 1;
 			theParams.size = params.pagination?.perPage;
 		}
 		if (params.sort) {
