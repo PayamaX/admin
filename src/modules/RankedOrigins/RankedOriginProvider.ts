@@ -15,6 +15,11 @@ export const RankedOriginProvider = {
 		if (params.sort) {
 			theParams.sort = [`${params.sort.field},${params.sort.order}`];
 		}
+		const filter = params.filter ?? {};
+		const origin = typeof filter.Origin === "string" ? filter.Origin.trim() : typeof filter.origin === "string" ? filter.origin.trim() : "";
+		if (origin !== "") {
+			theParams.origin = origin;
+		}
 		console.log(theParams);
 		const result = await api.getProtectedRankedOrigins(theParams);
 		return {

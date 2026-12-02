@@ -42,7 +42,7 @@ export const OriginRankField = (_props: { label?: string; source?: string }) => 
 
 	return (
 		<Stack direction="row" spacing={1} alignItems="center">
-			<OriginPayamakReportsLink newTab />
+			<OriginPayamakReportsLink newTab showRankedOriginLink />
 			{rankedOrigin && rankedOrigin.rank != null && (
 				<Typography component="span" color="text.secondary">
 					{rankedOrigin.rank}

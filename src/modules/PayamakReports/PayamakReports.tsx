@@ -256,7 +256,7 @@ export const PayamakReports = () => (
 			</DataTable.Col>
 			<DataTable.Col source="state" label="State" />
 			<DataTable.Col source="origin" label="Origin">
-				<OriginPayamakReportsLink newTab />
+				<OriginPayamakReportsLink newTab showRankedOriginLink />
 			</DataTable.Col>
 			<DataTable.Col source="detectedDiagnostics" label="Detected Diagnostics" />
 			<DataTable.Col source="expectedDiagnostics" label="Expected Diagnostics" />
