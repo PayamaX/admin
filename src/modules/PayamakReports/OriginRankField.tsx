@@ -3,6 +3,7 @@ import { Confirm, useNotify, useRecordContext } from "react-admin";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import MilitaryTechIcon from "@mui/icons-material/MilitaryTech";
 import type { RankedOriginProtectedPortable } from "../../api/gen/pro";
+import { OriginPayamakReportsLink } from "../RankedOrigins/OriginPayamakReportsLink";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 
 export const OriginRankField = (_props: { label?: string; source?: string }) => {
@@ -41,7 +42,7 @@ export const OriginRankField = (_props: { label?: string; source?: string }) => 
 
 	return (
 		<Stack direction="row" spacing={1} alignItems="center">
-			<Typography component="span">{origin}</Typography>
+			<OriginPayamakReportsLink newTab />
 			{rankedOrigin && rankedOrigin.rank != null && (
 				<Typography component="span" color="text.secondary">
 					{rankedOrigin.rank}

@@ -10,7 +10,7 @@ const payamakReportsByOrigin = (origin: string) => {
 	return `/PayamakReports?${search.toString()}`;
 };
 
-export const OriginPayamakReportsLink = (_props: { label?: string; source?: string }) => {
+export const OriginPayamakReportsLink = ({ newTab = false }: { label?: string; source?: string; newTab?: boolean }) => {
 	const record = useRecordContext();
 	const origin = typeof record?.origin === "string" ? record.origin : "";
 	if (origin === "") {
@@ -18,7 +18,14 @@ export const OriginPayamakReportsLink = (_props: { label?: string; source?: stri
 	}
 
 	return (
-		<Link component={RouterLink} to={payamakReportsByOrigin(origin)} onClick={(event) => event.stopPropagation()} underline="hover">
+		<Link
+			component={RouterLink}
+			to={payamakReportsByOrigin(origin)}
+			target={newTab ? "_blank" : undefined}
+			rel={newTab ? "noopener noreferrer" : undefined}
+			onClick={(event) => event.stopPropagation()}
+			underline="hover"
+		>
 			{origin}
 		</Link>
 	);

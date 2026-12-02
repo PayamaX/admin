@@ -9,6 +9,7 @@ import { BulkDeleteButtonX } from "../../shared/BulkDeleteButtonX";
 import { DecidedDiagnosticsButtons, decidedDiagnosticRanks, isDecidedDiagnostics } from "./DecidedDiagnosticsButtons";
 import { PayamakReportBulkReviewForm } from "./PayamakReportBulkReviewForm";
 import { PayamakReportProvider } from "./PayamakReportProvider";
+import { OriginPayamakReportsLink } from "../RankedOrigins/OriginPayamakReportsLink";
 import { smsDirection } from "./smsDirection";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 
@@ -253,7 +254,9 @@ export const PayamakReports = () => (
 				<SmsCell />
 			</DataTable.Col>
 			<DataTable.Col source="state" label="State" />
-			<DataTable.Col source="origin" label="Origin" />
+			<DataTable.Col source="origin" label="Origin">
+				<OriginPayamakReportsLink newTab />
+			</DataTable.Col>
 			<DataTable.Col source="detectedDiagnostics" label="Detected Diagnostics" />
 			<DataTable.Col source="expectedDiagnostics" label="Expected Diagnostics" />
 			<DataTable.Col source="decidedDiagnostics" label="Decided Diagnostics">
