@@ -1,6 +1,7 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams } from "react-admin";
 import { RankedOriginProvider } from './modules/RankedOrigins/RankedOriginProvider'
 import { PayamakReportProvider } from './modules/PayamakReports/PayamakReportProvider'
+import { PayamakReportOriginProvider } from './modules/PayamakReports/PayamakReportOriginProvider'
 
 export const dataProvider: DataProvider = {
 	getList: async (resource, params) => {
@@ -9,6 +10,8 @@ export const dataProvider: DataProvider = {
 				return RankedOriginProvider.getList(params);
 			case 'PayamakReports':
 				return PayamakReportProvider.getList(params);
+			case 'PayamakReportOrigins':
+				return PayamakReportOriginProvider.getList(params);
 			default:
 				throw new Error(`Unknown resource: ${resource}`)
 		}

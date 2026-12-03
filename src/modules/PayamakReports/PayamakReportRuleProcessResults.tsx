@@ -39,7 +39,7 @@ export const PayamakReportRuleProcessResults = () => {
 		() =>
 			(results ?? []).map((item, index) => ({
 				...item,
-				id: item.globalId ?? item.id ?? index,
+				id: item.globalId ?? item.identifier ?? index,
 			})),
 		[results],
 	);

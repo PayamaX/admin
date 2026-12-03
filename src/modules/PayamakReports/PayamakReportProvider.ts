@@ -1,5 +1,5 @@
 import type { DataProvider, RaRecord, GetOneParams, GetOneResult, DeleteParams, DeleteManyParams, CreateParams, UpdateParams, GetListParams, QueryFunctionContext } from "react-admin";
-import { GetProtectedPayamakReportsRequest, GetProtectedPayamakReportsStateEnum, PayamakReportRuleProcessResultsProtectedV1ControllerApi, PayamakReportsProtectedV1ControllerApi, type PayamakReportPutProtectedInput } from "../../api/gen/pro";
+import { GetProtectedPayamakReportsRequest, GetProtectedPayamakReportsStateEnum, PayamakReportRuleProcessResultsProtectedV1ControllerApi, PayamakReportsProtectedV1ControllerApi, type PayamakReportBatchPutProtectedInput, type PayamakReportPutProtectedInput } from "../../api/gen/pro";
 import { remoteConnectionConfig } from '../../RemoteConnectionConfig'
 
 const api = new PayamakReportsProtectedV1ControllerApi(remoteConnectionConfig);
@@ -9,6 +9,16 @@ const reportStates = Object.values(GetProtectedPayamakReportsStateEnum);
 
 const isReportState = (value: unknown): value is GetProtectedPayamakReportsStateEnum =>
 	typeof value === "string" && reportStates.some((state) => state === value);
+
+const readOptionalBoolean = (value: unknown) => {
+	if (value === true || value === "true") {
+		return true;
+	}
+	if (value === false || value === "false") {
+		return false;
+	}
+	return undefined;
+};
 
 const readFilterString = (value: unknown) => {
 	if (typeof value !== "string") {
@@ -42,8 +52,13 @@ export const PayamakReportProvider = {
 		if (origin) {
 			theParams.origin = origin;
 		}
-		if (filter.onlyFlagged === "flagged" || filter.onlyFlagged === true || filter.onlyFlagged === "true") {
-			theParams.onlyFlagged = true;
+		const flagged = readOptionalBoolean(filter.flagged);
+		if (flagged !== undefined) {
+			theParams.flagged = flagged;
+		}
+		const equalDiagnostics = readOptionalBoolean(filter.equalDiagnostics);
+		if (equalDiagnostics !== undefined) {
+			theParams.equalDiagnostics = equalDiagnostics;
 		}
 		console.log(theParams);
 		const result = await api.getProtectedPayamakReports(theParams);
@@ -110,6 +125,12 @@ export const PayamakReportProvider = {
 		return api.putProtectedPayamakReport({
 			globalId,
 			payamakReportPutProtectedInput: input,
+		});
+	},
+
+	putMany: async (input: PayamakReportBatchPutProtectedInput) => {
+		return api.putProtectedPayamakReports({
+			payamakReportBatchPutProtectedInput: input,
 		});
 	},
 };

@@ -1,8 +1,12 @@
 import Keycloak, { KeycloakConfig, KeycloakTokenParsed, KeycloakInitOptions } from "keycloak-js";
-import { keycloakAuthProvider, httpClient, LoginPage } from "ra-keycloak";
+import { keycloakAuthProvider } from "ra-keycloak";
+import type { AuthProvider } from "react-admin";
 import { kcConfig } from "./config";
 
 const config: KeycloakConfig = kcConfig;
+
+// Refresh this many seconds before the access token expires.
+const refreshSkewSeconds = 30;
 
 // here you can set options for the keycloak client
 const initOptions: KeycloakInitOptions = {
@@ -27,7 +31,124 @@ const getPermissions = (decoded: KeycloakTokenParsed) => {
 };
 
 export const keycloakClient = new Keycloak(config);
-export const authProvider = keycloakAuthProvider(keycloakClient, {
+
+let refreshTimer: number | undefined;
+
+function clearRefreshTimer() {
+	if (refreshTimer !== undefined) {
+		window.clearTimeout(refreshTimer);
+		refreshTimer = undefined;
+	}
+}
+
+function scheduleTokenRefresh() {
+	clearRefreshTimer();
+
+	const expiresAt = keycloakClient.tokenParsed?.exp;
+	if (expiresAt == null) {
+		return;
+	}
+
+	const skew = keycloakClient.timeSkew ?? 0;
+	const refreshInMs = (expiresAt + skew) * 1000 - Date.now() - refreshSkewSeconds * 1000;
+	if (refreshInMs <= 0) {
+		return;
+	}
+
+	refreshTimer = window.setTimeout(() => {
+		void refreshAccessToken().catch(() => undefined);
+	}, refreshInMs);
+}
+
+/**
+ * Renews the access token when it is within `minValidity` seconds of expiry.
+ * Pass `-1` to force a refresh against the Keycloak token endpoint.
+ * A failed refresh redirects to the Keycloak login page when a session is still present.
+ */
+export async function refreshAccessToken(minValidity = refreshSkewSeconds): Promise<void> {
+	if (!keycloakClient.authenticated || !keycloakClient.token) {
+		throw new Error("Failed to obtain access token.");
+	}
+
+	let needsRefresh = minValidity === -1;
+	if (!needsRefresh) {
+		try {
+			needsRefresh = keycloakClient.isTokenExpired(minValidity);
+		} catch (error) {
+			clearRefreshTimer();
+			if (keycloakClient.authenticated) {
+				void keycloakClient.login();
+			}
+			throw error instanceof Error ? error : new Error("Failed to refresh access token.");
+		}
+	}
+
+	if (!needsRefresh) {
+		scheduleTokenRefresh();
+		return;
+	}
+
+	try {
+		await keycloakClient.updateToken(minValidity);
+	} catch (error) {
+		clearRefreshTimer();
+		if (keycloakClient.authenticated) {
+			void keycloakClient.login();
+		}
+		throw error instanceof Error ? error : new Error("Failed to refresh access token.");
+	}
+
+	if (!keycloakClient.token) {
+		throw new Error("Failed to obtain access token.");
+	}
+
+	scheduleTokenRefresh();
+}
+
+keycloakClient.onTokenExpired = () => {
+	// Defer so a refresh that finishes inside Keycloak's token update cannot re-enter it.
+	window.setTimeout(() => {
+		void refreshAccessToken().catch(() => undefined);
+	}, 0);
+};
+
+keycloakClient.onAuthRefreshSuccess = () => {
+	scheduleTokenRefresh();
+};
+
+const keycloakProvider = keycloakAuthProvider(keycloakClient, {
 	initOptions,
 	onPermissions: getPermissions,
 });
+
+export const authProvider: AuthProvider = {
+	...keycloakProvider,
+	async checkAuth(params) {
+		await keycloakProvider.checkAuth(params);
+		await refreshAccessToken();
+	},
+	async checkError(error) {
+		const status = readHttpStatus(error);
+		if (status === 401) {
+			await refreshAccessToken(-1);
+			return;
+		}
+		return keycloakProvider.checkError(error);
+	},
+};
+
+function readHttpStatus(error: unknown): number | undefined {
+	if (typeof error !== "object" || error == null) {
+		return undefined;
+	}
+
+	if ("status" in error && typeof error.status === "number") {
+		return error.status;
+	}
+
+	if ("response" in error && typeof error.response === "object" && error.response != null && "status" in error.response && typeof error.response.status === "number") {
+		return error.response.status;
+	}
+
+	return undefined;
+}

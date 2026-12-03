@@ -7,12 +7,18 @@ const api = new RankedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
 export const RankedOriginProvider = {
 	getList: async (params: GetListParams & QueryFunctionContext) => {
 		console.log(params);
-		var theParams: GetProtectedRankedOriginsRequest = { pageable: {} };
+		var theParams: GetProtectedRankedOriginsRequest = {};
 		if (params.pagination) {
-			theParams.pageable = { page: params.pagination?.page, size: params.pagination?.perPage, ...theParams };
+			theParams.page = params.pagination.page - 1;
+			theParams.size = params.pagination?.perPage;
 		}
 		if (params.sort) {
-			theParams.pageable = { sort: [`${params.sort.field},${params.sort.order}`], ...theParams };
+			theParams.sort = [`${params.sort.field},${params.sort.order}`];
+		}
+		const filter = params.filter ?? {};
+		const origin = typeof filter.Origin === "string" ? filter.Origin.trim() : typeof filter.origin === "string" ? filter.origin.trim() : "";
+		if (origin !== "") {
+			theParams.origin = origin;
 		}
 		console.log(theParams);
 		const result = await api.getProtectedRankedOrigins(theParams);
@@ -23,8 +29,8 @@ export const RankedOriginProvider = {
 	},
 
 	getOne: async <RecordType extends RaRecord = any>(params: GetOneParams<RecordType>): Promise<GetOneResult<RecordType>> => {
-		const result = await api.getProtectedRankedOrigin({
-			identifier: String(params.id),
+		const result = await api.getProtectedRankedOriginByGlobalId({
+			globalId: String(params.id),
 		});
 
 		if (!result.globalId) {
@@ -43,7 +49,6 @@ export const RankedOriginProvider = {
 	getManyReference: async () => ({ data: [], total: 0 }),
 	create: async <RecordType extends RaRecord = any>(params: CreateParams) => {
 		var persistParams: RankedOriginProtectedInput = {
-			globalId: null,
 			origin: params.data.origin,
 			rank: params.data.rank,
 			position: params.data.position
@@ -58,7 +63,6 @@ export const RankedOriginProvider = {
 	},
 	update: async <RecordType extends RaRecord = any>(params: UpdateParams) => {
 		var persistParams: RankedOriginProtectedInput = {
-			globalId: null,
 			origin: params.data.origin,
 			rank: params.data.rank,
 			position: params.data.position
@@ -89,9 +93,24 @@ export const RankedOriginProvider = {
 		return { data: ids };
 	},
 
-	findByIdentifier: async (identifier: string): Promise<RankedOriginProtectedPortable | null> => {
+	findByGlobalId: async (globalId: string): Promise<RankedOriginProtectedPortable | null> => {
 		try {
-			const response = await api.getProtectedRankedOriginRaw({ identifier });
+			const response = await api.getProtectedRankedOriginByGlobalIdRaw({ globalId });
+			if (response.raw.status === 204) {
+				return null;
+			}
+			return await response.value();
+		} catch (error) {
+			if (error instanceof ResponseError && error.response.status === 404) {
+				return null;
+			}
+			throw error;
+		}
+	},
+
+	findByOrigin: async (origin: string): Promise<RankedOriginProtectedPortable | null> => {
+		try {
+			const response = await api.getProtectedRankedOriginByOriginRaw({ origin });
 			if (response.raw.status === 204) {
 				return null;
 			}
@@ -107,6 +126,12 @@ export const RankedOriginProvider = {
 	save: async (input: RankedOriginProtectedInput) => {
 		return api.postProtectedRankedOrigin({
 			rankedOriginProtectedInput: input,
+		});
+	},
+
+	saveMany: async (items: RankedOriginProtectedInput[]) => {
+		return api.postProtectedRankedOrigins({
+			rankedOriginBatchProtectedInput: { items },
 		});
 	},
 };

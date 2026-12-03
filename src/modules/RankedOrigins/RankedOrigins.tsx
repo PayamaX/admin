@@ -1,6 +1,6 @@
-import { useRecordContext, DataTable, List, DeleteButton, BulkDeleteButton, EditButton, TextInput } from "react-admin";
-import { Link } from "react-router-dom";
+import { DataTable, List, DeleteButton, BulkDeleteButton, EditButton, TextInput } from "react-admin";
 import { BulkDeleteButtonX } from '../../shared/BulkDeleteButtonX'
+import { OriginPayamakReportsLink } from "./OriginPayamakReportsLink";
 import { RankedOriginProvider } from './RankedOriginProvider'
 
 
@@ -13,9 +13,11 @@ export const RankedOrigins = () => (
 	<List filters={RankedOriginFilters}>
 		<DataTable bulkActionButtons={<BulkDeleteButtonX api={RankedOriginProvider} />}>
 			<DataTable.Col source="globalId" abbr="GID" label="Global ID" />
-			<DataTable.Col source="origin" label="Origin" />
+			<DataTable.Col source="origin" label="Origin">
+				<OriginPayamakReportsLink />
+			</DataTable.Col>
 			<DataTable.Col source="rank" label="Rank" />
-			<DataTable.Col source="position" label="Position" />
+			<DataTable.Col source="deleted" label="Deleted" />
 			<DataTable.Col>
 				<EditButton />
 			</DataTable.Col>
