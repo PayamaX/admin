@@ -17,7 +17,7 @@ export const RankedOrigins = () => (
 				<OriginPayamakReportsLink />
 			</DataTable.Col>
 			<DataTable.Col source="rank" label="Rank" />
-			<DataTable.Col source="position" label="Position" />
+			<DataTable.Col source="deleted" label="Deleted" />
 			<DataTable.Col>
 				<EditButton />
 			</DataTable.Col>

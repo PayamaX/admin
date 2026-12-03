@@ -29,8 +29,8 @@ export const RankedOriginProvider = {
 	},
 
 	getOne: async <RecordType extends RaRecord = any>(params: GetOneParams<RecordType>): Promise<GetOneResult<RecordType>> => {
-		const result = await api.getProtectedRankedOrigin({
-			identifier: String(params.id),
+		const result = await api.getProtectedRankedOriginByGlobalId({
+			globalId: String(params.id),
 		});
 
 		if (!result.globalId) {
@@ -93,9 +93,24 @@ export const RankedOriginProvider = {
 		return { data: ids };
 	},
 
-	findByIdentifier: async (identifier: string): Promise<RankedOriginProtectedPortable | null> => {
+	findByGlobalId: async (globalId: string): Promise<RankedOriginProtectedPortable | null> => {
 		try {
-			const response = await api.getProtectedRankedOriginRaw({ identifier });
+			const response = await api.getProtectedRankedOriginByGlobalIdRaw({ globalId });
+			if (response.raw.status === 204) {
+				return null;
+			}
+			return await response.value();
+		} catch (error) {
+			if (error instanceof ResponseError && error.response.status === 404) {
+				return null;
+			}
+			throw error;
+		}
+	},
+
+	findByOrigin: async (origin: string): Promise<RankedOriginProtectedPortable | null> => {
+		try {
+			const response = await api.getProtectedRankedOriginByOriginRaw({ origin });
 			if (response.raw.status === 204) {
 				return null;
 			}

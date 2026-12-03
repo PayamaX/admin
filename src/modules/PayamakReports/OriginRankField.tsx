@@ -20,7 +20,7 @@ export const OriginRankField = (_props: { label?: string; source?: string }) => 
 		}
 
 		let cancelled = false;
-		RankedOriginProvider.findByIdentifier(origin)
+		RankedOriginProvider.findByOrigin(origin)
 			.then((result) => {
 				if (!cancelled) {
 					setRanked(result);

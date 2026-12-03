@@ -192,7 +192,7 @@ const DecidedDiagnosticsCell = () => {
 		if (origin !== "") {
 			try {
 				const rankNumber = decidedDiagnosticRanks[value];
-				const existing = await RankedOriginProvider.findByIdentifier(origin);
+				const existing = await RankedOriginProvider.findByOrigin(origin);
 				const rankedOrigin = existing?.globalId ? existing : null;
 				const previousRank = rankedOrigin?.rank != null ? rankedOrigin.rank : null;
 				if (previousRank !== rankNumber) {

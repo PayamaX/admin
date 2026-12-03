@@ -69,7 +69,7 @@ const PayamakReportReviewFields = ({
 
 		let cancelled = false;
 		setRankReady(false);
-		RankedOriginProvider.findByIdentifier(origin)
+		RankedOriginProvider.findByOrigin(origin)
 			.then((result) => {
 				if (cancelled) {
 					return;
