@@ -1,33 +1,27 @@
-import { FormEvent, MouseEvent, useEffect, useState } from "react";
-import { useDataProvider, useNotify, useRecordContext, useRedirect, useRefresh } from "react-admin";
-import { Button, Divider, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography } from "@mui/material";
-import { GetProtectedPayamakReportsStateEnum, PayamakReportPutProtectedInputDecidedDiagnosticsEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics, type RankedOriginProtectedPortable } from "../../api/gen/pro";
+import { type FormEvent, type MouseEvent, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button, Stack, TextField } from "@mui/material";
+import { GetProtectedPayamakReportsStateEnum, type PayamakReportProtectedPortable, type RankedOriginProtectedPortable } from "../../api/gen/pro";
+import { useNotify } from "../../shared/Notifications";
+import { useRefresh } from "../../shared/loading";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
+import { DecidedDiagnosticsButtons, isDecidedDiagnostics } from "./DecidedDiagnosticsButtons";
 import { PayamakReportProvider } from "./PayamakReportProvider";
 
-const diagnosticsChoices = Object.values(PayamakReportPutProtectedInputDecidedDiagnosticsEnum);
-
-const isDecidedDiagnostics = (value: string): value is DecidedDiagnostics => diagnosticsChoices.some((choice) => choice === value);
-
-export const PayamakReportReviewForm = () => {
-	const record = useRecordContext();
-	if (record == null) {
-		return null;
-	}
-
-	const globalId = record?.globalId
+export const PayamakReportReviewForm = ({ record }: { record: PayamakReportProtectedPortable }) => {
+	const { globalId } = record;
 	if (globalId == null) {
 		return null;
 	}
 
-	const reviewerComment = typeof record.reviewerComment === "string" ? record.reviewerComment : "";
-	const decidedDiagnostics = typeof record.decidedDiagnostics === "string" && isDecidedDiagnostics(record.decidedDiagnostics) ? record.decidedDiagnostics : "";
-	const origin = typeof record.origin === "string" ? record.origin : "";
+	const reviewerComment = record.reviewerComment ?? "";
+	const decidedDiagnostics = record.decidedDiagnostics ?? "";
+	const origin = record.origin ?? "";
 
 	return (
 		<PayamakReportReviewFields
-			key={`${String(globalId)}:${reviewerComment}:${decidedDiagnostics}:${origin}`}
-			globalId={String(globalId)}
+			key={`${globalId}:${reviewerComment}:${decidedDiagnostics}:${origin}`}
+			globalId={globalId}
 			origin={origin}
 			reviewerComment={reviewerComment}
 			decidedDiagnostics={decidedDiagnostics}
@@ -48,8 +42,7 @@ const PayamakReportReviewFields = ({
 }) => {
 	const notify = useNotify();
 	const refresh = useRefresh();
-	const redirect = useRedirect();
-	const dataProvider = useDataProvider();
+	const navigate = useNavigate();
 	const [reviewerComment, setReviewerComment] = useState(initialReviewerComment);
 	const [decidedDiagnostics, setDecidedDiagnostics] = useState(initialDecidedDiagnostics);
 	const [rank, setRank] = useState("");
@@ -154,68 +147,51 @@ const PayamakReportReviewFields = ({
 		notify(shouldSaveRank ? "Report and rank updated" : "Report updated", { type: "info" });
 		try {
 			if (mode === "return") {
-				redirect("list", "PayamakReports");
+				navigate("/PayamakReports");
 				return;
 			}
 
-			const { data } = await dataProvider.getList("PayamakReports", {
+			const { data } = await PayamakReportProvider.getList({
 				pagination: { page: 1, perPage: 1 },
 				filter: { state: GetProtectedPayamakReportsStateEnum.Pending },
 			});
-			const nextId = data[0]?.id;
+			const nextId = data[0]?.globalId;
 			if (nextId == null) {
 				notify("No pending reports left", { type: "info" });
-				redirect("list", "PayamakReports");
+				navigate("/PayamakReports");
 				return;
 			}
-			if (String(nextId) === globalId) {
+			if (nextId === globalId) {
 				refresh();
 				return;
 			}
-			redirect("show", "PayamakReports", nextId);
+			navigate(`/PayamakReports/${encodeURIComponent(nextId)}/show`);
 		} catch {
 			notify("Saved, but could not open the next pending report", { type: "warning" });
-			redirect("list", "PayamakReports");
+			navigate("/PayamakReports");
 		} finally {
 			setPending(false);
 		}
 	};
 
 	return (
-		<Stack component="form" spacing={2} onSubmit={(event) => save(event, "return")} sx={{ px: 2, pb: 2, maxWidth: 560 }}>
-			<Divider />
-			<Typography variant="subtitle1">Review</Typography>
-			<TextField label="Reviewer Comment" value={reviewerComment} onChange={(event) => setReviewerComment(event.target.value)} multiline minRows={2} autoComplete="off" fullWidth />
-			<FormControl fullWidth required>
-				<InputLabel id="payamak-report-decided-diagnostics">Decided Diagnostics</InputLabel>
-				<Select
-					labelId="payamak-report-decided-diagnostics"
-					label="Decided Diagnostics"
-					value={decidedDiagnostics}
-					onChange={(event) => setDecidedDiagnostics(event.target.value)}
-				>
-					{diagnosticsChoices.map((choice) => (
-						<MenuItem key={choice} value={choice}>
-							{choice}
-						</MenuItem>
-					))}
-				</Select>
-			</FormControl>
+		<Stack component="form" spacing={2} onSubmit={(event) => save(event, "return")}>
+			<DecidedDiagnosticsButtons value={decidedDiagnostics} disabled={pending} withUnknown fullWidth onChange={setDecidedDiagnostics} />
+			<TextField label="Reviewer Comment" value={reviewerComment} onChange={(event) => setReviewerComment(event.target.value)} multiline minRows={3} autoComplete="off" />
 			<TextField
-				label="Rank (Between 0.0~1.0)"
+				label="Origin rank (0.0–1.0)"
 				value={rank}
 				onChange={(event) => setRank(event.target.value)}
 				type="number"
 				slotProps={{ htmlInput: { min: 0, max: 1, step: "0.1" } }}
 				disabled={pending || !origin || !rankReady}
-				fullWidth
 			/>
 			<Stack direction="row" spacing={1}>
-				<Button type="submit" variant="contained" disabled={pending}>
-					Save and return
-				</Button>
-				<Button type="button" variant="outlined" disabled={pending} onClick={(event) => save(event, "next")}>
+				<Button type="button" variant="contained" disabled={pending} onClick={(event) => save(event, "next")} sx={{ flex: 1 }}>
 					Save & next
+				</Button>
+				<Button type="submit" variant="outlined" disabled={pending} sx={{ flex: 1 }}>
+					Save and return
 				</Button>
 			</Stack>
 		</Stack>

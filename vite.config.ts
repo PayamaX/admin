@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), runtimeConfigPlugin()],
   server: {
     host: true,
+    port: 5182,
   },
   build: {
     sourcemap: mode === "development",
@@ -20,14 +21,6 @@ export default defineConfig(({ mode }) => ({
 
           if (path.includes("/@mui/") || path.includes("/@emotion/")) {
             return "mui";
-          }
-
-          if (
-            path.includes("/react-admin/") ||
-            path.includes("/ra-") ||
-            path.includes("/@tanstack/")
-          ) {
-            return "admin";
           }
 
           if (

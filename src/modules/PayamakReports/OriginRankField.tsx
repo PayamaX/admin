@@ -1,15 +1,14 @@
-import { FormEvent, useEffect, useState } from "react";
-import { Confirm, useNotify, useRecordContext } from "react-admin";
+import { type FormEvent, useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import MilitaryTechIcon from "@mui/icons-material/MilitaryTech";
 import type { RankedOriginProtectedPortable } from "../../api/gen/pro";
+import { ConfirmDialog } from "../../shared/ConfirmDialog";
+import { useNotify } from "../../shared/Notifications";
 import { OriginPayamakReportsLink } from "../RankedOrigins/OriginPayamakReportsLink";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 
-export const OriginRankField = (_props: { label?: string; source?: string }) => {
-	const record = useRecordContext();
+export const OriginRankField = ({ origin }: { origin: string }) => {
 	const notify = useNotify();
-	const origin = typeof record?.origin === "string" ? record.origin : "";
 	const [ranked, setRanked] = useState<RankedOriginProtectedPortable | null>(null);
 	const [open, setOpen] = useState(false);
 
@@ -42,10 +41,10 @@ export const OriginRankField = (_props: { label?: string; source?: string }) => 
 
 	return (
 		<Stack direction="row" spacing={1} alignItems="center">
-			<OriginPayamakReportsLink newTab showRankedOriginLink />
+			<OriginPayamakReportsLink origin={origin} newTab showRankedOriginLink />
 			{rankedOrigin && rankedOrigin.rank != null && (
 				<Typography component="span" color="text.secondary">
-					{rankedOrigin.rank}
+					Rank {rankedOrigin.rank}
 				</Typography>
 			)}
 			<Tooltip title={rankedOrigin ? "Change rank" : "Set rank"}>
@@ -139,7 +138,7 @@ const RankOriginDialog = ({
 		}
 		setPending(true);
 		try {
-			await RankedOriginProvider.delete({ id: ranked.globalId });
+			await RankedOriginProvider.delete(ranked.globalId);
 			onChanged(null);
 			setConfirmDelete(false);
 			notify("Removed from ranked origins", { type: "info" });
@@ -202,13 +201,14 @@ const RankOriginDialog = ({
 					</DialogActions>
 				</form>
 			</Dialog>
-			<Confirm
-				isOpen={confirmDelete}
+			<ConfirmDialog
+				open={confirmDelete}
 				title="Remove ranked origin"
 				content="Remove this origin from ranked origins?"
 				onConfirm={remove}
 				onClose={() => setConfirmDelete(false)}
 				loading={pending}
+				destructive="Remove"
 			/>
 		</>
 	);

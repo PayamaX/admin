@@ -1,5 +1,6 @@
-import { Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { PayamakReportPutProtectedInputDecidedDiagnosticsEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
+import { categoryColor } from "../../theme";
 
 const { Spam, Useful, Unknown, Important } = PayamakReportPutProtectedInputDecidedDiagnosticsEnum;
 
@@ -14,50 +15,53 @@ export const decidedDiagnosticRanks: Record<DecidedDiagnostics, number> = {
 	[Important]: 1,
 };
 
-const diagnosticButtons: { value: DecidedDiagnostics; color: "error" | "primary" | "success" }[] = [
-	{ value: Spam, color: "error" },
-	{ value: Useful, color: "primary" },
-	{ value: Important, color: "success" },
-];
+const quickChoices: DecidedDiagnostics[] = [Spam, Useful, Important];
+const allChoices: DecidedDiagnostics[] = [Spam, Unknown, Useful, Important];
 
 export const DecidedDiagnosticsButtons = ({
 	value,
 	onChange,
 	disabled,
-	showLabel = true,
-	size = "medium",
-	fullWidth = true,
+	withUnknown = false,
+	fullWidth = false,
 }: {
 	value: string;
 	onChange: (value: DecidedDiagnostics) => void;
 	disabled?: boolean;
-	showLabel?: boolean;
-	size?: "small" | "medium";
+	/** Also offers "Unknown". */
+	withUnknown?: boolean;
 	fullWidth?: boolean;
 }) => (
-	<Stack spacing={0.5}>
-		{showLabel && (
-			<Typography variant="body2" color="text.secondary">
-				Decided Diagnostics
-			</Typography>
-		)}
-		<ToggleButtonGroup
-			exclusive
-			fullWidth={fullWidth}
-			size={size}
-			value={value === "" ? null : value}
-			disabled={disabled}
-			onChange={(_event, next: string | null) => {
-				if (next != null && isDecidedDiagnostics(next)) {
-					onChange(next);
-				}
-			}}
-		>
-			{diagnosticButtons.map((choice) => (
-				<ToggleButton key={choice.value} value={choice.value} color={choice.color}>
-					{choice.value}
-				</ToggleButton>
-			))}
-		</ToggleButtonGroup>
-	</Stack>
+	<ToggleButtonGroup
+		exclusive
+		size="small"
+		aria-label="Decided diagnostics"
+		fullWidth={fullWidth}
+		value={value === "" ? null : value}
+		disabled={disabled}
+		onChange={(_event, next: string | null) => {
+			if (next != null && isDecidedDiagnostics(next)) {
+				onChange(next);
+			}
+		}}
+	>
+		{(withUnknown ? allChoices : quickChoices).map((choice) => (
+			<ToggleButton
+				key={choice}
+				value={choice}
+				sx={(theme) => {
+					const color = categoryColor(theme, choice);
+					return {
+						px: 1.25,
+						py: 0.5,
+						fontSize: "0.8125rem",
+						"&:hover": { color },
+						"&.Mui-selected, &.Mui-selected:hover": { color: theme.palette.getContrastText(color), bgcolor: color },
+					};
+				}}
+			>
+				{choice}
+			</ToggleButton>
+		))}
+	</ToggleButtonGroup>
 );

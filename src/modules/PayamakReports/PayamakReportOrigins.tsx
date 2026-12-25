@@ -1,20 +1,28 @@
-import { DataTable, List, TextInput } from "react-admin";
+import type { PayamakReportOriginProtectedPortable } from "../../api/gen/pro";
+import { formatNumber, type Column } from "../../shared/DataTable";
+import { TextFilter } from "../../shared/Filters";
+import { ListPage } from "../../shared/ListPage";
 import { OriginPayamakReportsLink } from "../RankedOrigins/OriginPayamakReportsLink";
+import { PayamakReportOriginProvider } from "./PayamakReportOriginProvider";
 
-const PayamakReportOriginFilters = [<TextInput key="origin" source="origin" label="Origin" alwaysOn />];
+const columns: Column<PayamakReportOriginProtectedPortable>[] = [
+	{ key: "origin", label: "Origin", sortBy: "origin", render: (record) => <OriginPayamakReportsLink origin={record.origin} newTab showRankedOriginLink /> },
+	{ key: "spamCount", label: "Spam", sortBy: "spamCount", numeric: true, render: (record) => formatNumber(record.spamCount) },
+	{ key: "usefulCount", label: "Useful", sortBy: "usefulCount", numeric: true, render: (record) => formatNumber(record.usefulCount) },
+	{ key: "importantCount", label: "Important", sortBy: "importantCount", numeric: true, render: (record) => formatNumber(record.importantCount) },
+	{ key: "rank", label: "Rank", numeric: true, render: (record) => formatNumber(record.rankedOrigin?.rank) },
+	{ key: "position", label: "Position", numeric: true, render: (record) => formatNumber(record.rankedOrigin?.position) },
+	{ key: "comment", label: "Rank comment", render: (record) => record.rankedOrigin?.comment },
+];
 
 export const PayamakReportOrigins = () => (
-	<List title="Payamak Report Origins" filters={PayamakReportOriginFilters} sort={{ field: "origin", order: "ASC" }} exporter={false}>
-		<DataTable bulkActionButtons={false} rowClick={false}>
-			<DataTable.Col source="origin" label="Origin">
-				<OriginPayamakReportsLink newTab showRankedOriginLink />
-			</DataTable.Col>
-			<DataTable.NumberCol source="spamCount" label="Spam" />
-			<DataTable.NumberCol source="usefulCount" label="Useful" />
-			<DataTable.NumberCol source="importantCount" label="Important" />
-			<DataTable.NumberCol source="rankedOrigin.rank" label="Rank" disableSort />
-			<DataTable.NumberCol source="rankedOrigin.position" label="Position" disableSort />
-			<DataTable.Col source="rankedOrigin.comment" label="Rank comment" disableSort />
-		</DataTable>
-	</List>
+	<ListPage
+		name="PayamakReportOrigins"
+		title="Payamak Report Origins"
+		columns={columns}
+		getId={(record) => record.origin ?? ""}
+		getList={PayamakReportOriginProvider.getList}
+		defaultSort={{ field: "origin", order: "ASC" }}
+		filters={({ values, set }) => <TextFilter label="Origin" value={values.origin ?? ""} onChange={(value) => set("origin", value)} />}
+	/>
 );

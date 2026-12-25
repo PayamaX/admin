@@ -5,7 +5,7 @@ services:
     container_name: pax__adm__pax_ap
     restart: always
     environment:
-      - PAX_ADMIN_URL=http://localhost:5173
+      - PAX_ADMIN_URL=http://localhost:5182
       # swagger.access.allowed-ip-ranges[n] binds as SWAGGER_ACCESS_ALLOWED_IP_RANGES_n.
       # The highest source that defines the list replaces it, and indexes must start at 0
       # with no gaps, so every entry from application.properties is repeated here.
