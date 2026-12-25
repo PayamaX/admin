@@ -36,7 +36,7 @@ services:
   #   image: ghcr.io/payamax/admin-go:${PAX_TAG}
   #   hostname: pax-admin
   #   build:
-  #     context: ./PayamaX/Admin/
+  #     context: ./PayamaX/amn/
   #     dockerfile: Dockerfile
   #     args:
   #       PAX_AD_VER: ${PAX_TAG}
