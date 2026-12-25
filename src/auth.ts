@@ -113,6 +113,11 @@ export function getUserName(): string {
 	return typeof name === "string" ? name : "";
 }
 
+/** URL of the Keycloak account console, where the signed-in user can update their profile. */
+export function getAccountUrl(): string {
+	return keycloakClient.createAccountUrl({ redirectUri: `${window.location.origin}/` });
+}
+
 export function logout(): Promise<void> {
 	return keycloakClient.logout({ redirectUri: `${window.location.origin}/` });
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { readStorage, writeStorage } from "./storage";
+import { hasLegacyFilter, readFilterParams, toFilterParams } from "./listUrl";
 
 export type Sort = { field: string; order: "ASC" | "DESC" };
 export type Filter = Record<string, string>;
@@ -24,15 +24,7 @@ const readFilter = (value: unknown): Filter =>
 			)
 		: {};
 
-const parseJson = (text: string | null): unknown => {
-	try {
-		return text == null ? undefined : JSON.parse(text);
-	} catch {
-		return undefined;
-	}
-};
-
-/** Builds the state from untrusted input: the address bar or localStorage. */
+/** Builds the state from the untrusted input of the address bar. */
 const readState = (source: Record<string, unknown>, defaultSort: Sort): ListState => ({
 	page: readPositive(source.page, 1),
 	perPage: readPositive(source.perPage, 10),
@@ -40,38 +32,36 @@ const readState = (source: Record<string, unknown>, defaultSort: Sort): ListStat
 	filter: readFilter(source.filter),
 });
 
-const toRecord = ({ page, perPage, sort, filter }: ListState) => ({ page, perPage, sort: sort.field, order: sort.order, filter });
+const toSearchParams = ({ page, perPage, sort, filter }: ListState) =>
+	new URLSearchParams([["page", String(page)], ["perPage", String(perPage)], ["sort", sort.field], ["order", sort.order], ...toFilterParams(filter)]);
 
-const paramNames = ["page", "perPage", "sort", "order", "filter"];
-
-/** Page, sort and filters of a list, kept in the URL and remembered for the next visit. */
-export const useListState = (name: string, defaultSort: Sort) => {
+/** Page, sort and filters of a list, kept only in the URL. A URL without parameters shows the default list. */
+export const useListState = (defaultSort: Sort) => {
 	const [searchParams, setSearchParams] = useSearchParams();
-	const storageKey = `list.${name}`;
 	const { field, order } = defaultSort;
 
 	const state = useMemo(() => {
-		const fallback: Sort = { field, order };
-		if (paramNames.some((param) => searchParams.has(param))) {
-			return readState({ ...Object.fromEntries(searchParams), filter: parseJson(searchParams.get("filter")) }, fallback);
-		}
-		const stored = readStorage(storageKey);
-		return readState(isObject(stored) ? stored : {}, fallback);
-	}, [searchParams, storageKey, field, order]);
+		return readState({ ...Object.fromEntries(searchParams), filter: readFilterParams(searchParams) }, { field, order });
+	}, [searchParams, field, order]);
 
 	// Always holds the newest state, so two updates in quick succession do not undo each other.
 	const latest = useRef(state);
 	useEffect(() => {
 		latest.current = state;
-		writeStorage(storageKey, toRecord(state));
-	}, [state, storageKey]);
+	}, [state]);
+
+	// Rewrite the filters of an older link to the current format.
+	useEffect(() => {
+		if (hasLegacyFilter(searchParams)) {
+			setSearchParams(toSearchParams(state), { replace: true });
+		}
+	}, [searchParams, setSearchParams, state]);
 
 	const update = useCallback(
 		(patch: Partial<ListState>) => {
 			const next = { ...latest.current, ...patch };
 			latest.current = next;
-			const { page, perPage, sort, order: nextOrder, filter } = toRecord(next);
-			setSearchParams({ page: String(page), perPage: String(perPage), sort, order: nextOrder, filter: JSON.stringify(filter) });
+			setSearchParams(toSearchParams(next));
 		},
 		[setSearchParams],
 	);

@@ -13,4 +13,4 @@ foreach ($name in $envNames) {
 	$buildArgs += $name
 }
 
-docker build --load @buildArgs -t "ghcr.io/payamax/admin-local:$paxTag" -f ./Dockerfile ./
+docker build --load @buildArgs -t "ghcr.io/payamax/amn-local:$paxTag" -f ./Dockerfile ./

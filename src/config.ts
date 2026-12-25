@@ -1,5 +1,5 @@
 export const kcClientID = "AMN";
-export const apiClientID = "SWAGGER#1";
+export const apiClientID = "AMN#1";
 
 const requiredEnvNames = ["PAX_AUTH_REALM_URL", "PAX_API_URL"] as const;
 

@@ -2,6 +2,7 @@ import { Box, Button, Card, CardActionArea, Skeleton, Typography } from "@mui/ma
 import { Link } from "react-router-dom";
 import { GetProtectedPayamakReportsStateEnum as ReportState } from "../api/gen/pro";
 import { formatNumber } from "../shared/DataTable";
+import { listPath } from "../shared/listUrl";
 import { useLoad } from "../shared/loading";
 import { PageHeader } from "../shared/PageHeader";
 import type { Filter, ListParams, ListResult } from "../shared/useListState";
@@ -11,8 +12,6 @@ import { RankedOriginProvider } from "./RankedOrigins/RankedOriginProvider";
 type CountProps = { label: string; name: string; filter?: Filter; getList: (params: ListParams) => Promise<ListResult<unknown>> };
 
 const firstRow = { page: 1, perPage: 1 };
-
-const listPath = (name: string, filter: Filter) => `/${name}?${new URLSearchParams({ filter: JSON.stringify(filter) }).toString()}`;
 
 const Count = ({ label, name, filter = {}, getList }: CountProps) => {
 	const { data, failed } = useLoad(`${name} ${JSON.stringify(filter)}`, async () => (await getList({ pagination: firstRow, filter })).total);

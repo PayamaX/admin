@@ -1,5 +1,6 @@
 import { RankedOriginsProtectedV1ControllerApi, ResponseError, type GetProtectedRankedOriginsRequest, type RankedOriginProtectedInput, type RankedOriginProtectedPortable } from "../../api/gen/pro";
 import { remoteConnectionConfig } from "../../RemoteConnectionConfig";
+import { apiClientID } from "../../config";
 import type { ListParams, ListResult } from "../../shared/useListState";
 
 const api = new RankedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
@@ -7,6 +8,7 @@ const api = new RankedOriginsProtectedV1ControllerApi(remoteConnectionConfig);
 export const RankedOriginProvider = {
 	getList: async ({ pagination, sort, filter }: ListParams): Promise<ListResult<RankedOriginProtectedPortable>> => {
 		const request: GetProtectedRankedOriginsRequest = {
+			client: apiClientID,
 			page: pagination.page - 1,
 			size: pagination.perPage,
 		};
@@ -22,7 +24,7 @@ export const RankedOriginProvider = {
 	},
 
 	getOne: async (globalId: string): Promise<RankedOriginProtectedPortable> => {
-		const result = await api.getProtectedRankedOriginByGlobalId({ globalId });
+		const result = await api.getProtectedRankedOriginByGlobalId({ client: apiClientID, globalId });
 		if (!result.globalId) {
 			throw new Error("Missing globalID");
 		}
@@ -31,7 +33,7 @@ export const RankedOriginProvider = {
 
 	findByOrigin: async (origin: string): Promise<RankedOriginProtectedPortable | null> => {
 		try {
-			const response = await api.getProtectedRankedOriginByOriginRaw({ origin });
+			const response = await api.getProtectedRankedOriginByOriginRaw({ client: apiClientID, origin });
 			if (response.raw.status === 204) {
 				return null;
 			}
@@ -44,11 +46,11 @@ export const RankedOriginProvider = {
 		}
 	},
 
-	save: async (input: RankedOriginProtectedInput) => api.postProtectedRankedOrigin({ rankedOriginProtectedInput: input }),
+	save: async (input: RankedOriginProtectedInput) => api.postProtectedRankedOrigin({ client: apiClientID, rankedOriginProtectedInput: input }),
 
-	saveMany: async (items: RankedOriginProtectedInput[]) => api.postProtectedRankedOrigins({ rankedOriginBatchProtectedInput: { items } }),
+	saveMany: async (items: RankedOriginProtectedInput[]) => api.postProtectedRankedOrigins({ client: apiClientID, rankedOriginBatchProtectedInput: { items } }),
 
-	delete: async (globalId: string) => api.deleteProtectedRankedOrigin({ globalId }),
+	delete: async (globalId: string) => api.deleteProtectedRankedOrigin({ client: apiClientID, globalId }),
 
-	deleteMany: async (globalIds: string[]) => api.deleteProtectedRankedOrigins({ globalIds }),
+	deleteMany: async (globalIds: string[]) => api.deleteProtectedRankedOrigins({ client: apiClientID, globalIds }),
 };

@@ -1,8 +1,7 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Link, Stack } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
-
-const listByOrigin = (resource: string, filter: Record<string, string>) => `/${resource}?${new URLSearchParams({ filter: JSON.stringify(filter) }).toString()}`;
+import { listPath } from "../../shared/listUrl";
 
 export const OriginPayamakReportsLink = ({ origin, newTab = false, showRankedOriginLink = false }: { origin?: string; newTab?: boolean; showRankedOriginLink?: boolean }) => {
 	if (!origin) {
@@ -13,7 +12,7 @@ export const OriginPayamakReportsLink = ({ origin, newTab = false, showRankedOri
 		<Stack direction="row" spacing={0.5} alignItems="center" onClick={(event) => event.stopPropagation()}>
 			<Link
 				component={RouterLink}
-				to={listByOrigin("PayamakReports", { origin })}
+				to={listPath("PayamakReports", { origin })}
 				target={newTab ? "_blank" : undefined}
 				rel={newTab ? "noopener noreferrer" : undefined}
 				underline="hover"
@@ -23,7 +22,7 @@ export const OriginPayamakReportsLink = ({ origin, newTab = false, showRankedOri
 			{showRankedOriginLink && (
 				<Link
 					component={RouterLink}
-					to={listByOrigin("RankedOrigins", { Origin: origin })}
+					to={listPath("RankedOrigins", { Origin: origin })}
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label="Open ranked origins for this origin"

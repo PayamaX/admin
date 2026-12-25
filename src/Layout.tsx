@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import {
 	alpha,
 	Avatar,
@@ -21,13 +21,15 @@ import {
 import DarkModeIcon from "@mui/icons-material/DarkModeOutlined";
 import DashboardIcon from "@mui/icons-material/SpaceDashboardOutlined";
 import LightModeIcon from "@mui/icons-material/LightModeOutlined";
+import AccountIcon from "@mui/icons-material/ManageAccountsOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from "@mui/icons-material/Menu";
 import RankedOriginIcon from "@mui/icons-material/MilitaryTechOutlined";
 import ReportIcon from "@mui/icons-material/SmsOutlined";
 import ReportOriginIcon from "@mui/icons-material/ContactPhoneOutlined";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { getUserName, logout } from "./auth";
+import { getAccountUrl, getUserName, logout } from "./auth";
+import { clearSelection } from "./shared/selections";
 import { readStorage, writeStorage } from "./shared/storage";
 import { useCheckForUpdate } from "./shared/useCheckForUpdate";
 
@@ -60,13 +62,29 @@ const itemSx = (theme: Theme) => ({
 
 const Navigation = ({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () => void }) => {
 	const { pathname } = useLocation();
+	const openPage = (event: MouseEvent, path: string) => {
+		// A click that opens a new tab or window leaves this one as it is.
+		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+			return;
+		}
+		clearSelection(path.slice(1));
+		onNavigate?.();
+	};
 	return (
 		<List component="nav" aria-label="Main" sx={{ px: 1.25, py: 0 }}>
 			{menuItems.map(({ path, label, icon }) => {
 				const selected = path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
 				return (
 					<Tooltip key={path} title={expanded ? "" : label} placement="right">
-						<ListItemButton component={Link} to={path} aria-label={label} aria-current={selected ? "page" : undefined} selected={selected} onClick={onNavigate} sx={itemSx}>
+						<ListItemButton
+							component={Link}
+							to={path}
+							aria-label={label}
+							aria-current={selected ? "page" : undefined}
+							selected={selected}
+							onClick={(event: MouseEvent) => openPage(event, path)}
+							sx={itemSx}
+						>
 							<ListItemIcon sx={{ minWidth: expanded ? 36 : 0, color: "inherit" }}>{icon}</ListItemIcon>
 							{expanded && <ListItemText primary={label} slotProps={{ primary: { noWrap: true, variant: "body2" } }} />}
 						</ListItemButton>
@@ -94,6 +112,12 @@ const UserMenu = ({ expanded, dark, onToggleTheme }: { expanded: boolean; dark: 
 				</ListItemButton>
 			</Tooltip>
 			<Menu anchorEl={anchor} open={anchor != null} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: "top", horizontal: "left" }} transformOrigin={{ vertical: "bottom", horizontal: "left" }}>
+				<MenuItem component="a" href={getAccountUrl()} target="_blank" rel="noopener" onClick={() => setAnchor(null)}>
+					<ListItemIcon>
+						<AccountIcon fontSize="small" />
+					</ListItemIcon>
+					Edit profile
+				</MenuItem>
 				<MenuItem
 					onClick={() => {
 						setAnchor(null);
