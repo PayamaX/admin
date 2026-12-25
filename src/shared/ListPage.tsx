@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Alert, Box, Button, Card, IconButton, Pagination, Paper, Stack, TablePagination, Tooltip, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DownloadIcon from "@mui/icons-material/FileDownloadOutlined";
@@ -9,14 +9,12 @@ import { DeleteButton } from "./DeleteButton";
 import { useLoad, useRefresh } from "./loading";
 import { useNotify } from "./Notifications";
 import { PageHeader } from "./PageHeader";
+import { useSelection } from "./selections";
 import { useListState, type ListParams, type ListResult, type Sort } from "./useListState";
 
 const exportLimit = 1000;
 const selectAllLimit = 250;
 const perPageOptions = [5, 10, 25, 50];
-
-// Selections survive a visit to another page, but not a reload.
-const savedSelections = new Map<string, string[]>();
 
 const PageActions = ({ count, page, rowsPerPage, onPageChange }: { count: number; page: number; rowsPerPage: number; onPageChange: (event: null, page: number) => void }) => (
 	<Pagination size="small" shape="rounded" count={Math.max(1, Math.ceil(count / rowsPerPage))} page={page + 1} onChange={(_event, next) => onPageChange(null, next - 1)} sx={{ ml: 2, flexShrink: 0 }} />
@@ -40,7 +38,7 @@ export const ListPage = <T extends object>({
 	getRowTitle,
 	bulkForm,
 }: {
-	/** Resource name. Used for the remembered list settings and the export file. */
+	/** Resource name. Used for the remembered selection and the export file. */
 	name: string;
 	title: string;
 	columns: Column<T>[] | ((helpers: { onDeleted: (id: string) => void }) => Column<T>[]);
@@ -59,19 +57,14 @@ export const ListPage = <T extends object>({
 }) => {
 	const notify = useNotify();
 	const refresh = useRefresh();
-	const { state, update, setFilter } = useListState(name, defaultSort);
-	const [selectedIds, setSelectedIds] = useState<string[]>(() => savedSelections.get(name) ?? []);
+	const { state, update, setFilter } = useListState(defaultSort);
+	const [selectedIds, select] = useSelection(name);
 	const { page, perPage, sort, filter } = state;
 
 	const { data, failed, loading } = useLoad(JSON.stringify(state), () => getList({ pagination: { page, perPage }, sort, filter }), { keepPrevious: true });
 	const rows = data?.data ?? [];
 	const total = data?.total ?? 0;
 	const pageCount = Math.max(1, Math.ceil(total / perPage));
-
-	const select = (ids: string[]) => {
-		savedSelections.set(name, ids);
-		setSelectedIds(ids);
-	};
 
 	// Deleting the last rows of the last page leaves a page that no longer exists.
 	useEffect(() => {

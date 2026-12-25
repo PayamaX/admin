@@ -35,6 +35,6 @@ export const remoteConnectionConfig = new Configuration({
 		return `Bearer ${keycloakClient.token}`;
 	},
 	headers: {
-		"X-FB-CLIENT": apiClientID,
+		client: apiClientID,
 	},
 });

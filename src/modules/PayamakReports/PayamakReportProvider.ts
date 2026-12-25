@@ -1,5 +1,6 @@
 import { GetProtectedPayamakReportsStateEnum, PayamakReportRuleProcessResultsProtectedV1ControllerApi, PayamakReportsProtectedV1ControllerApi, type GetProtectedPayamakReportsRequest, type PayamakReportBatchPutProtectedInput, type PayamakReportProtectedPortable, type PayamakReportPutProtectedInput } from "../../api/gen/pro";
 import { remoteConnectionConfig } from "../../RemoteConnectionConfig";
+import { apiClientID } from "../../config";
 import type { ListParams, ListResult } from "../../shared/useListState";
 
 const api = new PayamakReportsProtectedV1ControllerApi(remoteConnectionConfig);
@@ -16,6 +17,7 @@ const readFilterString = (value: string | undefined) => value?.trim() || undefin
 export const PayamakReportProvider = {
 	getList: async ({ pagination, sort, filter }: ListParams): Promise<ListResult<PayamakReportProtectedPortable>> => {
 		const request: GetProtectedPayamakReportsRequest = {
+			client: apiClientID,
 			page: pagination.page - 1,
 			size: pagination.perPage,
 			globalId: readFilterString(filter.globalId),
@@ -34,36 +36,39 @@ export const PayamakReportProvider = {
 	},
 
 	getOne: async (globalId: string): Promise<PayamakReportProtectedPortable> => {
-		const result = await api.getProtectedPayamakReport({ globalId });
+		const result = await api.getProtectedPayamakReport({ client: apiClientID, globalId });
 		if (!result.globalId) {
 			throw new Error("Missing globalID");
 		}
 		return result;
 	},
 
-	delete: async (globalId: string) => api.deleteProtectedPayamakReport({ globalId }),
+	delete: async (globalId: string) => api.deleteProtectedPayamakReport({ client: apiClientID, globalId }),
 
-	deleteMany: async (globalIds: string[]) => api.deleteProtectedPayamakReports({ globalIds }),
+	deleteMany: async (globalIds: string[]) => api.deleteProtectedPayamakReports({ client: apiClientID, globalIds }),
 
 	setFlagged: async (globalId: string, flagged: boolean) => {
 		return api.patchProtectedPayamakReportFlag({
+			client: apiClientID,
 			globalId,
 			flagged,
 		});
 	},
 
 	postpone: async (globalId: string) => {
-		return api.patchProtectedPayamakReportPostpone({ globalId });
+		return api.patchProtectedPayamakReportPostpone({ client: apiClientID, globalId });
 	},
 
 	getRuleProcessResults: async (payamakReportGlobalId: string) => {
 		return ruleProcessResultsApi.getPayamakReportRuleProcessResults({
+			client: apiClientID,
 			payamakReportGlobalId,
 		});
 	},
 
 	put: async (globalId: string, input: PayamakReportPutProtectedInput) => {
 		return api.putProtectedPayamakReport({
+			client: apiClientID,
 			globalId,
 			payamakReportPutProtectedInput: input,
 		});
@@ -71,6 +76,7 @@ export const PayamakReportProvider = {
 
 	putMany: async (input: PayamakReportBatchPutProtectedInput) => {
 		return api.putProtectedPayamakReports({
+			client: apiClientID,
 			payamakReportBatchPutProtectedInput: input,
 		});
 	},
