@@ -1,23 +1,42 @@
 import { useEffect, useMemo, useState } from "react";
-import { DataTable, ListContextProvider, useList, useNotify, useRecordContext } from "react-admin";
-import { Box, Typography } from "@mui/material";
-import type { PayamakReportRuleProcessResultProtectedPortable } from "../../api/gen/pro";
+import { Typography } from "@mui/material";
+import type { PayamakReportRuleProcessResultProtectedPortable as RuleProcessResult } from "../../api/gen/pro";
+import { DataTable, formatNumber, type Column } from "../../shared/DataTable";
+import { useNotify } from "../../shared/Notifications";
+import { Section } from "../../shared/RecordPage";
+import type { Sort } from "../../shared/useListState";
 import { PayamakReportProvider } from "./PayamakReportProvider";
 
-export const PayamakReportRuleProcessResults = () => {
-	const record = useRecordContext();
+const columns: Column<RuleProcessResult>[] = [
+	{ key: "position", label: "Position", sortBy: "position", numeric: true, render: (record) => formatNumber(record.position) },
+	{ key: "processorName", label: "Processor", sortBy: "processorName", render: (record) => record.processorName },
+	{ key: "processorVersion", label: "Version", sortBy: "processorVersion", render: (record) => record.processorVersion },
+	{ key: "generalRank", label: "General rank", sortBy: "generalRank", numeric: true, render: (record) => formatNumber(record.generalRank) },
+	{ key: "userOverrideRank", label: "User override rank", sortBy: "userOverrideRank", numeric: true, render: (record) => formatNumber(record.userOverrideRank) },
+	{ key: "processorProvidedComment", label: "Comment", sortBy: "processorProvidedComment", render: (record) => record.processorProvidedComment },
+	{ key: "globalId", label: "Global ID", sortBy: "globalId", render: (record) => record.globalId },
+];
+
+const compare = (a: unknown, b: unknown) => {
+	if (a == null || b == null) {
+		return a == null ? (b == null ? 0 : -1) : 1;
+	}
+	return typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
+};
+
+export const PayamakReportRuleProcessResults = ({ globalId }: { globalId: string }) => {
 	const notify = useNotify();
-	const payamakReportGlobalId = record?.globalId ?? record?.id;
-	const [results, setResults] = useState<PayamakReportRuleProcessResultProtectedPortable[] | null>(null);
+	const [results, setResults] = useState<RuleProcessResult[] | null>(null);
+	const [sort, setSort] = useState<Sort>({ field: "position", order: "ASC" });
 
 	useEffect(() => {
-		if (payamakReportGlobalId == null) {
+		if (globalId === "") {
 			return;
 		}
 
 		let cancelled = false;
 		setResults(null);
-		PayamakReportProvider.getRuleProcessResults(String(payamakReportGlobalId))
+		PayamakReportProvider.getRuleProcessResults(globalId)
 			.then((items) => {
 				if (!cancelled) {
 					setResults(items);
@@ -33,45 +52,28 @@ export const PayamakReportRuleProcessResults = () => {
 		return () => {
 			cancelled = true;
 		};
-	}, [notify, payamakReportGlobalId]);
+	}, [notify, globalId]);
 
-	const data = useMemo(
-		() =>
-			(results ?? []).map((item, index) => ({
-				...item,
-				id: item.globalId ?? item.identifier ?? index,
-			})),
-		[results],
-	);
-
-	const listContext = useList({
-		data,
-		isPending: results == null,
-		perPage: 1000,
-		sort: { field: "position", order: "ASC" },
-	});
+	const rows = useMemo(() => {
+		const read = (item: RuleProcessResult) => (item as Record<string, unknown>)[sort.field];
+		const direction = sort.order === "DESC" ? -1 : 1;
+		return [...(results ?? [])].sort((a, b) => direction * compare(read(a), read(b)));
+	}, [results, sort]);
 
 	return (
-		<Box sx={{ px: 2, pb: 2 }}>
-			<Typography variant="subtitle1" sx={{ mt: 1, mb: 1 }}>
-				Rule process results
-			</Typography>
-			<ListContextProvider value={listContext}>
+		<Section title="Rule process results">
+			{results != null && rows.length === 0 ? (
+				<Typography color="text.secondary">No rule process results</Typography>
+			) : (
 				<DataTable
-					storeKey="PayamakReports.ruleProcessResults.datatable"
-					bulkActionButtons={false}
-					rowClick={false}
-					empty={<Typography color="text.secondary">No rule process results</Typography>}
-				>
-					<DataTable.NumberCol source="position" label="Position" />
-					<DataTable.Col source="processorName" label="Processor" />
-					<DataTable.Col source="processorVersion" label="Version" />
-					<DataTable.NumberCol source="generalRank" label="General rank" />
-					<DataTable.NumberCol source="userOverrideRank" label="User override rank" />
-					<DataTable.Col source="processorProvidedComment" label="Comment" />
-					<DataTable.Col source="globalId" label="Global ID" />
-				</DataTable>
-			</ListContextProvider>
-		</Box>
+					columns={columns}
+					rows={rows}
+					getId={(record) => record.globalId ?? String(record.identifier ?? rows.indexOf(record))}
+					sort={sort}
+					onSort={setSort}
+					loading={results == null}
+				/>
+			)}
+		</Section>
 	);
 };

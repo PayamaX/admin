@@ -1,19 +1,16 @@
-import { FormEvent, useState } from "react";
-import { useListContext, useNotify, useRefresh, useUnselectAll } from "react-admin";
-import { Button, Divider, MenuItem, Stack, TextField, Typography } from "@mui/material";
-import { PayamakReportPutProtectedInputDecidedDiagnosticsEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
+import { type FormEvent, useState } from "react";
+import { Button, Stack, TextField } from "@mui/material";
+import { type PayamakReportProtectedPortable } from "../../api/gen/pro";
+import type { Selection } from "../../shared/ListPage";
+import { useNotify } from "../../shared/Notifications";
+import { useRefresh } from "../../shared/loading";
 import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
+import { DecidedDiagnosticsButtons, isDecidedDiagnostics } from "./DecidedDiagnosticsButtons";
 import { PayamakReportProvider } from "./PayamakReportProvider";
 
-const diagnosticsChoices = Object.values(PayamakReportPutProtectedInputDecidedDiagnosticsEnum);
-
-const isDecidedDiagnostics = (value: string): value is DecidedDiagnostics => diagnosticsChoices.some((choice) => choice === value);
-
-export const PayamakReportBulkReviewForm = () => {
+export const PayamakReportBulkReviewForm = ({ selectedIds, rows, clear }: Selection<PayamakReportProtectedPortable>) => {
 	const notify = useNotify();
 	const refresh = useRefresh();
-	const unselectAll = useUnselectAll("PayamakReports");
-	const { selectedIds, data } = useListContext();
 	const [reviewerComment, setReviewerComment] = useState("");
 	const [decidedDiagnostics, setDecidedDiagnostics] = useState("");
 	const [rank, setRank] = useState("");
@@ -43,13 +40,13 @@ export const PayamakReportBulkReviewForm = () => {
 			}
 		}
 
-		const ids = selectedIds.map(String);
+		const ids = selectedIds;
 		const selectedIdSet = new Set(ids);
 		const origins = [
 			...new Set(
-				(data ?? [])
-					.filter((record) => selectedIdSet.has(String(record.id)))
-					.map((record) => (typeof record.origin === "string" ? record.origin.trim() : ""))
+				rows
+					.filter((record) => record.globalId != null && selectedIdSet.has(record.globalId))
+					.map((record) => record.origin?.trim() ?? "")
 					.filter((origin) => origin !== ""),
 			),
 		];
@@ -84,7 +81,7 @@ export const PayamakReportBulkReviewForm = () => {
 			refresh();
 		}
 		if (reportsUpdated && (rankItems.length === 0 || ranksUpdated)) {
-			unselectAll();
+			clear();
 			notify(ranksUpdated ? `Updated ${ids.length} reports and ${rankItems.length} ranks` : `Updated ${ids.length} reports`, { type: "info" });
 			return;
 		}
@@ -100,30 +97,19 @@ export const PayamakReportBulkReviewForm = () => {
 	};
 
 	return (
-		<Stack component="form" spacing={2} onSubmit={apply} sx={{ px: 2, pb: 2, maxWidth: 560 }}>
-			<Divider />
-			<Typography variant="subtitle1">Review</Typography>
-			<Typography variant="body2" color="text.secondary">
-				Applies to the selected reports.
-			</Typography>
-			<TextField label="Reviewer Comment" value={reviewerComment} onChange={(event) => setReviewerComment(event.target.value)} multiline minRows={2} autoComplete="off" fullWidth />
-			<TextField select label="Decided Diagnostics" value={decidedDiagnostics} onChange={(event) => setDecidedDiagnostics(event.target.value)} required fullWidth>
-				{diagnosticsChoices.map((choice) => (
-					<MenuItem key={choice} value={choice}>
-						{choice}
-					</MenuItem>
-				))}
-			</TextField>
+		<Stack component="form" direction="row" onSubmit={apply} sx={{ alignItems: "center", flexWrap: "wrap", gap: 1.5, mt: 1.5 }}>
+			<DecidedDiagnosticsButtons value={decidedDiagnostics} disabled={pending} withUnknown onChange={setDecidedDiagnostics} />
 			<TextField
-				label="Rank (Between 0.0~1.0)"
+				label="Rank (0.0–1.0)"
 				value={rank}
 				onChange={(event) => setRank(event.target.value)}
 				type="number"
 				slotProps={{ htmlInput: { min: 0, max: 1, step: "0.1" } }}
 				disabled={pending}
-				fullWidth
+				sx={{ width: 140 }}
 			/>
-			<Button type="submit" variant="contained" disabled={pending || selectedIds.length === 0} sx={{ alignSelf: "flex-start" }}>
+			<TextField label="Reviewer Comment" value={reviewerComment} onChange={(event) => setReviewerComment(event.target.value)} autoComplete="off" sx={{ flex: "1 1 220px", width: "auto" }} />
+			<Button type="submit" variant="contained" disabled={pending}>
 				Apply to selected
 			</Button>
 		</Stack>

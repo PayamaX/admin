@@ -1,35 +1,23 @@
-import type { GetListParams, QueryFunctionContext } from "react-admin";
-import { GetProtectedPayamakReportOriginsRequest, PayamakReportsProtectedV1ControllerApi } from "../../api/gen/pro";
+import { PayamakReportsProtectedV1ControllerApi, type GetProtectedPayamakReportOriginsRequest, type PayamakReportOriginProtectedPortable } from "../../api/gen/pro";
 import { remoteConnectionConfig } from "../../RemoteConnectionConfig";
+import type { ListParams, ListResult } from "../../shared/useListState";
 
 const api = new PayamakReportsProtectedV1ControllerApi(remoteConnectionConfig);
 
-const readFilterString = (value: unknown) => {
-	if (typeof value !== "string") {
-		return undefined;
-	}
-	const trimmed = value.trim();
-	return trimmed === "" ? undefined : trimmed;
-};
-
 export const PayamakReportOriginProvider = {
-	getList: async (params: GetListParams & QueryFunctionContext) => {
-		const theParams: GetProtectedPayamakReportOriginsRequest = {};
-		if (params.pagination) {
-			theParams.page = params.pagination.page - 1;
-			theParams.size = params.pagination.perPage;
-		}
-		if (params.sort) {
-			theParams.sort = [`${params.sort.field},${params.sort.order}`];
-		}
-		const origin = readFilterString(params.filter?.origin);
-		if (origin) {
-			theParams.origin = origin;
-		}
-		const result = await api.getProtectedPayamakReportOrigins(theParams);
-		return {
-			data: (result.content?.map((item) => ({ ...item, id: item.origin })) as unknown as any[]) ?? [],
-			total: result.page.totalElements ?? 0,
+	getList: async ({ pagination, sort, filter }: ListParams): Promise<ListResult<PayamakReportOriginProtectedPortable>> => {
+		const request: GetProtectedPayamakReportOriginsRequest = {
+			page: pagination.page - 1,
+			size: pagination.perPage,
 		};
+		if (sort) {
+			request.sort = [`${sort.field},${sort.order}`];
+		}
+		const origin = filter.origin?.trim();
+		if (origin) {
+			request.origin = origin;
+		}
+		const result = await api.getProtectedPayamakReportOrigins(request);
+		return { data: result.content ?? [], total: result.page?.totalElements ?? 0 };
 	},
 };

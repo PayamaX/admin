@@ -1,43 +1,39 @@
-import { ComponentProps, MouseEvent, useState } from "react";
-import { DataTable, DataTableBody, DataTableRow, DeleteButton, List, Pagination, SelectInput, TextInput, useNotify, useRecordContext, useRefresh } from "react-admin";
-import { Box, IconButton, Tooltip } from "@mui/material";
+import { type MouseEvent, useState } from "react";
+import { Box, IconButton, Stack, Tooltip } from "@mui/material";
 import FlagIcon from "@mui/icons-material/Flag";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import SnoozeIcon from "@mui/icons-material/Snooze";
-import { GetProtectedPayamakReportsStateEnum, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
-import { BulkDeleteButtonX } from "../../shared/BulkDeleteButtonX";
+import { useNavigate } from "react-router-dom";
+import { GetProtectedPayamakReportsStateEnum, type PayamakReportProtectedPortable, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
+import { CategoryChip } from "../../shared/CategoryChip";
+import { DeleteButton } from "../../shared/DeleteButton";
+import { SelectFilter, TextFilter } from "../../shared/Filters";
+import { ListPage } from "../../shared/ListPage";
+import { useNotify } from "../../shared/Notifications";
+import { useRefresh } from "../../shared/loading";
+import { OriginPayamakReportsLink } from "../RankedOrigins/OriginPayamakReportsLink";
+import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 import { DecidedDiagnosticsButtons, decidedDiagnosticRanks, isDecidedDiagnostics } from "./DecidedDiagnosticsButtons";
 import { PayamakReportBulkReviewForm } from "./PayamakReportBulkReviewForm";
 import { PayamakReportProvider } from "./PayamakReportProvider";
-import { OriginPayamakReportsLink } from "../RankedOrigins/OriginPayamakReportsLink";
 import { TextDirection } from "./TextDirection";
-import { RankedOriginProvider } from "../RankedOrigins/RankedOriginProvider";
 
-const payamakText = (body: unknown) => (typeof body === "string" ? body : "");
+type CellProps = { record: PayamakReportProtectedPortable };
 
-const PayamakReportRow = (props: ComponentProps<typeof DataTableRow>) => {
-	const record = useRecordContext();
-	const payamak = payamakText(record?.body);
-	return <DataTableRow {...props} title={payamak === "" ? undefined : payamak} />;
-};
-
-const PayamakReportTableBody = (props: ComponentProps<typeof DataTableBody>) => <DataTableBody {...props} row={PayamakReportRow} />;
-
-const PayamakCell = () => {
-	const record = useRecordContext();
-	const payamak = payamakText(record?.body);
-	const direction = TextDirection(payamak);
+const PayamakCell = ({ record }: CellProps) => {
+	const payamak = record.body ?? "";
 	return (
 		<Box
 			component="span"
-			dir={direction}
+			dir={TextDirection(payamak)}
 			title={payamak}
 			sx={{
 				display: "-webkit-box",
 				WebkitLineClamp: 2,
 				WebkitBoxOrient: "vertical",
 				overflow: "hidden",
-				maxWidth: 420,
+				minWidth: 220,
+				maxWidth: 480,
 				fontWeight: 500,
 				whiteSpace: "normal",
 				textAlign: "start",
@@ -49,15 +45,10 @@ const PayamakCell = () => {
 	);
 };
 
-const FlagCell = () => {
-	const record = useRecordContext();
+const FlagCell = ({ record }: CellProps) => {
 	const notify = useNotify();
 	const refresh = useRefresh();
 	const [pending, setPending] = useState(false);
-
-	if (!record) {
-		return null;
-	}
 
 	const flagged = Boolean(record.flagged);
 
@@ -66,13 +57,13 @@ const FlagCell = () => {
 		if (pending) {
 			return;
 		}
-		const globalId = record.globalId ?? record.id;
+		const { globalId } = record;
 		if (globalId == null) {
 			return;
 		}
 		setPending(true);
 		try {
-			await PayamakReportProvider.setFlagged(String(globalId), !flagged);
+			await PayamakReportProvider.setFlagged(globalId, !flagged);
 			refresh();
 		} catch {
 			notify("Could not update the flag", { type: "error" });
@@ -101,15 +92,10 @@ const FlagCell = () => {
 	);
 };
 
-const PostponeCell = () => {
-	const record = useRecordContext();
+const PostponeCell = ({ record }: CellProps) => {
 	const notify = useNotify();
 	const refresh = useRefresh();
 	const [pending, setPending] = useState(false);
-
-	if (!record) {
-		return null;
-	}
 
 	const postponed = record.state === "POSTPONED";
 
@@ -118,13 +104,13 @@ const PostponeCell = () => {
 		if (pending || postponed) {
 			return;
 		}
-		const globalId = record.globalId ?? record.id;
+		const { globalId } = record;
 		if (globalId == null) {
 			return;
 		}
 		setPending(true);
 		try {
-			await PayamakReportProvider.postpone(String(globalId));
+			await PayamakReportProvider.postpone(globalId);
 			refresh();
 		} catch {
 			notify("Could not postpone the report", { type: "error" });
@@ -155,31 +141,26 @@ const PostponeCell = () => {
 	);
 };
 
-const DecidedDiagnosticsCell = () => {
-	const record = useRecordContext();
+const DecidedDiagnosticsCell = ({ record }: CellProps) => {
 	const notify = useNotify();
 	const refresh = useRefresh();
 	const [pending, setPending] = useState(false);
 
-	if (!record) {
-		return null;
-	}
-
-	const current = typeof record.decidedDiagnostics === "string" && isDecidedDiagnostics(record.decidedDiagnostics) ? record.decidedDiagnostics : "";
+	const current = record.decidedDiagnostics ?? "";
 
 	const choose = async (value: DecidedDiagnostics) => {
 		if (pending || !isDecidedDiagnostics(value) || value === current) {
 			return;
 		}
-		const globalId = record.globalId ?? record.id;
+		const { globalId } = record;
 		if (globalId == null) {
 			return;
 		}
-		const origin = typeof record.origin === "string" ? record.origin.trim() : "";
-		const reviewerComment = typeof record.reviewerComment === "string" && record.reviewerComment.trim() !== "" ? record.reviewerComment.trim() : null;
+		const origin = record.origin?.trim() ?? "";
+		const reviewerComment = record.reviewerComment?.trim() || null;
 		setPending(true);
 		try {
-			await PayamakReportProvider.put(String(globalId), {
+			await PayamakReportProvider.put(globalId, {
 				decidedDiagnostics: value,
 				reviewerComment,
 			});
@@ -218,60 +199,67 @@ const DecidedDiagnosticsCell = () => {
 
 	return (
 		<Box onClick={(event) => event.stopPropagation()}>
-			<DecidedDiagnosticsButtons value={current} disabled={pending} showLabel={false} size="small" fullWidth={false} onChange={(value) => void choose(value)} />
+			<DecidedDiagnosticsButtons value={current} disabled={pending} onChange={(value) => void choose(value)} />
 		</Box>
 	);
 };
 
-const stateChoices = Object.values(GetProtectedPayamakReportsStateEnum).map((state) => ({
-	id: state,
-	name: state,
-}));
+const stateChoices = Object.values(GetProtectedPayamakReportsStateEnum).map((state) => ({ id: state, name: state.charAt(0) + state.slice(1).toLowerCase() }));
 
 const triStateChoices = [
 	{ id: "true", name: "True" },
 	{ id: "false", name: "False" },
 ];
 
-const PayamakReportFilters = [
-	<SelectInput key="flagged" source="flagged" label="Flagged" choices={triStateChoices} emptyText="Null" alwaysOn />,
-	<SelectInput key="equalDiagnostics" source="equalDiagnostics" label="Equal Diagnostics" choices={triStateChoices} emptyText="Null" alwaysOn />,
-	<SelectInput key="state" source="state" label="State" choices={stateChoices} alwaysOn />,
-	<TextInput key="origin" source="origin" label="Origin" alwaysOn />,
-	<TextInput key="globalId" source="globalId" label="Global ID" alwaysOn />,
-];
+export const PayamakReports = () => {
+	const navigate = useNavigate();
 
-const PayamakReportListFooter = () => (
-	<>
-		<Pagination />
-		<PayamakReportBulkReviewForm />
-	</>
-);
-
-export const PayamakReports = () => (
-	<List filters={PayamakReportFilters} pagination={<PayamakReportListFooter />}>
-		<DataTable body={PayamakReportTableBody} bulkActionButtons={<BulkDeleteButtonX api={PayamakReportProvider} />}>
-			<DataTable.Col source="body" label="Payamak" disableSort>
-				<PayamakCell />
-			</DataTable.Col>
-			<DataTable.Col source="state" label="State" />
-			<DataTable.Col source="origin" label="Origin">
-				<OriginPayamakReportsLink newTab showRankedOriginLink />
-			</DataTable.Col>
-			<DataTable.Col source="detectedDiagnostics" label="Detected Diagnostics" />
-			<DataTable.Col source="expectedDiagnostics" label="Expected Diagnostics" />
-			<DataTable.Col source="decidedDiagnostics" label="Decided Diagnostics">
-				<DecidedDiagnosticsCell />
-			</DataTable.Col>
-			<DataTable.Col source="flagged" label="Flagged">
-				<FlagCell />
-			</DataTable.Col>
-			<DataTable.Col label="Postpone" disableSort>
-				<PostponeCell />
-			</DataTable.Col>
-			<DataTable.Col>
-				<DeleteButton mutationMode="pessimistic" />
-			</DataTable.Col>
-		</DataTable>
-	</List>
-);
+	return (
+		<ListPage
+			name="PayamakReports"
+			title="Payamak Reports"
+			getId={(record) => record.globalId ?? ""}
+			getList={PayamakReportProvider.getList}
+			onDeleteMany={PayamakReportProvider.deleteMany}
+			onRowClick={(record) => navigate(`/PayamakReports/${encodeURIComponent(record.globalId ?? "")}/show`)}
+			getRowTitle={(record) => record.body || undefined}
+			exportable
+			filters={({ values, set }) => (
+				<>
+					<SelectFilter label="Flagged" value={values.flagged ?? ""} onChange={(value) => set("flagged", value)} choices={triStateChoices} emptyText="Any" />
+					<SelectFilter label="Equal Diagnostics" value={values.equalDiagnostics ?? ""} onChange={(value) => set("equalDiagnostics", value)} choices={triStateChoices} emptyText="Any" />
+					<SelectFilter label="State" value={values.state ?? ""} onChange={(value) => set("state", value)} choices={stateChoices} emptyText="Any" />
+					<TextFilter label="Origin" value={values.origin ?? ""} onChange={(value) => set("origin", value)} />
+					<TextFilter label="Global ID" value={values.globalId ?? ""} onChange={(value) => set("globalId", value)} />
+				</>
+			)}
+			columns={({ onDeleted }) => [
+				{ key: "body", label: "Message", render: (record) => <PayamakCell record={record} /> },
+				{ key: "state", label: "State", sortBy: "state", render: (record) => <CategoryChip value={record.state} /> },
+				{ key: "origin", label: "Origin", sortBy: "origin", render: (record) => <OriginPayamakReportsLink origin={record.origin} newTab showRankedOriginLink /> },
+				{ key: "detectedDiagnostics", label: "Detected", sortBy: "detectedDiagnostics", render: (record) => <CategoryChip value={record.detectedDiagnostics} /> },
+				{ key: "expectedDiagnostics", label: "Expected", sortBy: "expectedDiagnostics", render: (record) => <CategoryChip value={record.expectedDiagnostics} /> },
+				{ key: "decidedDiagnostics", label: "Decision", sortBy: "decidedDiagnostics", render: (record) => <DecidedDiagnosticsCell record={record} /> },
+				{ key: "flagged", label: "Flagged", sortBy: "flagged", render: (record) => <FlagCell record={record} /> },
+				{
+					key: "actions",
+					render: (record) => (
+						<Stack direction="row">
+							<PostponeCell record={record} />
+							{record.globalId && (
+								<DeleteButton
+									iconOnly
+									title={`Delete Payamak Report #${record.globalId}`}
+									content="Are you sure you want to delete this Payamak Report?"
+									onDelete={() => PayamakReportProvider.delete(record.globalId ?? "")}
+									onDeleted={() => onDeleted(record.globalId ?? "")}
+								/>
+							)}
+						</Stack>
+					),
+				},
+			]}
+			bulkForm={(selection) => <PayamakReportBulkReviewForm {...selection} />}
+		/>
+	);
+};

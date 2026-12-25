@@ -1,22 +1,25 @@
 $ErrorActionPreference = "Stop"
 
-$adminRoot = $PSScriptRoot
-$svcRoot = Join-Path (Split-Path -Parent $adminRoot) "svc-pax"
+$scripts = Join-Path (Split-Path -Parent $PSScriptRoot) "scripts"
+$null = @( & (Join-Path $scripts "env.ps1") -Repo $PSScriptRoot )
+$null = @( & (Join-Path $scripts "secrets.ps1") -Repo $PSScriptRoot )
+$paxTag = & (Join-Path $scripts "tag.ps1") -Repo $PSScriptRoot
+$savedPaxTag = $env:PAX_TAG
+$env:PAX_TAG = $paxTag
 
-Push-Location $adminRoot
+Write-Host $env:PAX_TAG
+
 try {
-	& (Join-Path $adminRoot "docker.ps1")
-	if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+	Push-Location $PSScriptRoot
+	try {
+		# pax_amn is built from this repository; the other images are pulled.
+		docker compose -f compose.yml up -d --build --remove-orphans
+		if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+	}
+	finally {
+		Pop-Location
+	}
 }
 finally {
-	Pop-Location
-}
-
-Push-Location $svcRoot
-try {
-	& (Join-Path $svcRoot "recompose.ps1") -c pax_admin
-	if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-}
-finally {
-	Pop-Location
+	$env:PAX_TAG = $savedPaxTag
 }

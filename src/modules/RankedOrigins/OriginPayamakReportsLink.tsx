@@ -1,20 +1,11 @@
 import { Link as RouterLink } from "react-router-dom";
-import { useRecordContext } from "react-admin";
 import { Link, Stack } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
-const listByOrigin = (resource: string, filter: Record<string, string>) => {
-	const search = new URLSearchParams({
-		filter: JSON.stringify(filter),
-		displayedFilters: JSON.stringify(Object.fromEntries(Object.keys(filter).map((key) => [key, true]))),
-	});
-	return `/${resource}?${search.toString()}`;
-};
+const listByOrigin = (resource: string, filter: Record<string, string>) => `/${resource}?${new URLSearchParams({ filter: JSON.stringify(filter) }).toString()}`;
 
-export const OriginPayamakReportsLink = ({ newTab = false, showRankedOriginLink = false }: { label?: string; source?: string; newTab?: boolean; showRankedOriginLink?: boolean }) => {
-	const record = useRecordContext();
-	const origin = typeof record?.origin === "string" ? record.origin : "";
-	if (origin === "") {
+export const OriginPayamakReportsLink = ({ origin, newTab = false, showRankedOriginLink = false }: { origin?: string; newTab?: boolean; showRankedOriginLink?: boolean }) => {
+	if (!origin) {
 		return null;
 	}
 

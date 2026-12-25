@@ -1,5 +1,5 @@
 import { Configuration, type Middleware } from "./api/gen/pro";
-import { keycloakClient, refreshAccessToken } from "./AuthProvider";
+import { keycloakClient, refreshAccessToken } from "./auth";
 import { apiClientID, apiConfig } from "./config";
 
 type RetryableInit = RequestInit & { tokenRefreshAttempted?: boolean };

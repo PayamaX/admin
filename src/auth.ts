@@ -1,36 +1,17 @@
-import Keycloak, { KeycloakConfig, KeycloakTokenParsed, KeycloakInitOptions } from "keycloak-js";
-import { keycloakAuthProvider } from "ra-keycloak";
-import type { AuthProvider } from "react-admin";
+import Keycloak, { type KeycloakInitOptions } from "keycloak-js";
 import { kcConfig } from "./config";
-
-const config: KeycloakConfig = kcConfig;
 
 // Refresh this many seconds before the access token expires.
 const refreshSkewSeconds = 30;
 
-// here you can set options for the keycloak client
 const initOptions: KeycloakInitOptions = {
-	// Optional: makes Keycloak check that a user session already exists when it initializes
-	// and immediately consider the user as authenticated if one exists.
+	// Redirects to the Keycloak login page when there is no session.
 	onLoad: "login-required",
-	// Optional: makes Keycloak check that a user session already exists when it initializes and redirect them to the Keycloak login page if not.
-	// It's not necessary with react-admin as it already has a process for that (authProvider.checkAuth)
-	// onLoad: 'login-required',
-	// Required when using react-router HashRouter (or createHashRouter)
-	// responseMode: 'query'
-};
-// here you can implement the permission mapping logic for react-admin
-const getPermissions = (decoded: KeycloakTokenParsed) => {
-	const roles = decoded?.realm_access?.roles;
-	if (!roles) {
-		return false;
-	}
-	if (roles.includes("admin")) return "admin";
-	if (roles.includes("user")) return "user";
-	return false;
+	// The app routes with the URL hash, so Keycloak must not return its parameters there.
+	responseMode: "query",
 };
 
-export const keycloakClient = new Keycloak(config);
+export const keycloakClient = new Keycloak(kcConfig);
 
 let refreshTimer: number | undefined;
 
@@ -116,39 +97,22 @@ keycloakClient.onAuthRefreshSuccess = () => {
 	scheduleTokenRefresh();
 };
 
-const keycloakProvider = keycloakAuthProvider(keycloakClient, {
-	initOptions,
-	onPermissions: getPermissions,
-});
-
-export const authProvider: AuthProvider = {
-	...keycloakProvider,
-	async checkAuth(params) {
-		await keycloakProvider.checkAuth(params);
-		await refreshAccessToken();
-	},
-	async checkError(error) {
-		const status = readHttpStatus(error);
-		if (status === 401) {
-			await refreshAccessToken(-1);
-			return;
-		}
-		return keycloakProvider.checkError(error);
-	},
-};
-
-function readHttpStatus(error: unknown): number | undefined {
-	if (typeof error !== "object" || error == null) {
-		return undefined;
+/** Signs the user in. Resolves once an access token is available, or leaves for the Keycloak login page. */
+export async function initAuth(): Promise<void> {
+	try {
+		await keycloakClient.init(initOptions);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : "";
+		throw new Error(`Could not reach the sign-in service at ${kcConfig.url}. ${reason}`.trim());
 	}
+	await refreshAccessToken();
+}
 
-	if ("status" in error && typeof error.status === "number") {
-		return error.status;
-	}
+export function getUserName(): string {
+	const name: unknown = keycloakClient.tokenParsed?.preferred_username;
+	return typeof name === "string" ? name : "";
+}
 
-	if ("response" in error && typeof error.response === "object" && error.response != null && "status" in error.response && typeof error.response.status === "number") {
-		return error.response.status;
-	}
-
-	return undefined;
+export function logout(): Promise<void> {
+	return keycloakClient.logout({ redirectUri: `${window.location.origin}/` });
 }

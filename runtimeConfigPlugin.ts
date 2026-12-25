@@ -1,9 +1,15 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseEnv } from "node:util";
 import { loadEnv, type Connect, type Plugin } from "vite";
 
 const requiredEnvNames = ["PAX_AUTH_REALM_URL", "PAX_API_URL"] as const;
 
 function requireEnv(mode: string, root: string) {
-	const env = loadEnv(mode, root, "");
+	// Vite lets system variables override .env. Here .env wins, so this project keeps its own addresses.
+	const envFile = join(root, ".env");
+	const fileEnv = existsSync(envFile) ? parseEnv(readFileSync(envFile, "utf8")) : {};
+	const env: Record<string, string | undefined> = { ...loadEnv(mode, root, ""), ...fileEnv };
 	const missing = requiredEnvNames.filter((name) => !env[name]?.trim());
 	if (missing.length > 0) {
 		throw new Error(
@@ -12,8 +18,8 @@ function requireEnv(mode: string, root: string) {
 	}
 
 	return {
-		PAX_AUTH_REALM_URL: env.PAX_AUTH_REALM_URL.trim(),
-		PAX_API_URL: env.PAX_API_URL.trim(),
+		PAX_AUTH_REALM_URL: env.PAX_AUTH_REALM_URL!.trim(),
+		PAX_API_URL: env.PAX_API_URL!.trim(),
 	};
 }
 
