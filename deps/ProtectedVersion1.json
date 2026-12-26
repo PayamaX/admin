@@ -974,6 +974,27 @@
 							"Unknown",
 							"Spam"
 						]
+					},
+					"created": {
+						"type": "string",
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
+					},
+					"updated": {
+						"type": "string",
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
+					},
+					"deleted": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
 					}
 				}
 			},
@@ -1194,6 +1215,18 @@
 							"null"
 						]
 					},
+					"created": {
+						"type": "string",
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
+					},
+					"updated": {
+						"type": "string",
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
+					},
 					"deleted": {
 						"type": [
 							"string",
@@ -1215,6 +1248,12 @@
 					"globalId": {
 						"type": "string",
 						"format": "uuid"
+					},
+					"created": {
+						"type": "string",
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
 					},
 					"updated": {
 						"type": "string",
@@ -1409,6 +1448,27 @@
 					"position": {
 						"type": "integer",
 						"format": "int32"
+					},
+					"created": {
+						"type": "string",
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
+					},
+					"updated": {
+						"type": "string",
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
+					},
+					"deleted": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Epoch seconds, a dot, then the remaining nanoseconds.",
+						"example": "1798227589.946162705",
+						"pattern": "^(-|\\\\+)?(0|[1-9]\\d*)\\.(\\d{9})$"
 					}
 				}
 			}

@@ -6,6 +6,7 @@ import SnoozeIcon from "@mui/icons-material/Snooze";
 import { useNavigate } from "react-router-dom";
 import { GetProtectedPayamakReportsStateEnum, type PayamakReportProtectedPortable, type PayamakReportPutProtectedInputDecidedDiagnosticsEnum as DecidedDiagnostics } from "../../api/gen/pro";
 import { CategoryChip } from "../../shared/CategoryChip";
+import { updatedColumn } from "../../shared/DateTime";
 import { DeleteButton } from "../../shared/DeleteButton";
 import { SelectFilter, TextFilter } from "../../shared/Filters";
 import { ListPage } from "../../shared/ListPage";
@@ -241,6 +242,7 @@ export const PayamakReports = () => {
 				{ key: "expectedDiagnostics", label: "Expected", sortBy: "expectedDiagnostics", render: (record) => <CategoryChip value={record.expectedDiagnostics} /> },
 				{ key: "decidedDiagnostics", label: "Decision", sortBy: "decidedDiagnostics", render: (record) => <DecidedDiagnosticsCell record={record} /> },
 				{ key: "flagged", label: "Flagged", sortBy: "flagged", render: (record) => <FlagCell record={record} /> },
+				updatedColumn,
 				{
 					key: "actions",
 					render: (record) => (
