@@ -2,6 +2,7 @@ import { Button, IconButton, Stack, Tooltip } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/EditOutlined";
 import { Link, useNavigate } from "react-router-dom";
+import { deletedColumn, updatedColumn } from "../../shared/DateTime";
 import { TextFilter } from "../../shared/Filters";
 import { ListPage } from "../../shared/ListPage";
 import { OriginPayamakReportsLink } from "./OriginPayamakReportsLink";
@@ -29,10 +30,10 @@ export const RankedOrigins = () => {
 			}
 			filters={({ values, set }) => <TextFilter label="Origin" value={values.Origin ?? ""} onChange={(value) => set("Origin", value)} />}
 			columns={({ onDeleted }) => [
-				{ key: "globalId", label: "Global ID", sortBy: "globalId", render: (record) => record.globalId },
 				{ key: "origin", label: "Origin", sortBy: "origin", render: (record) => <OriginPayamakReportsLink origin={record.origin} /> },
 				{ key: "rank", label: "Rank", sortBy: "rank", render: (record) => record.rank },
-				{ key: "deleted", label: "Deleted", sortBy: "deleted", render: (record) => record.deleted },
+				updatedColumn,
+				deletedColumn,
 				{
 					key: "actions",
 					render: (record) => (

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Typography } from "@mui/material";
 import type { PayamakReportRuleProcessResultProtectedPortable as RuleProcessResult } from "../../api/gen/pro";
 import { DataTable, formatNumber, type Column } from "../../shared/DataTable";
+import { updatedColumn } from "../../shared/DateTime";
 import { useNotify } from "../../shared/Notifications";
 import { Section } from "../../shared/RecordPage";
 import type { Sort } from "../../shared/useListState";
@@ -14,7 +15,7 @@ const columns: Column<RuleProcessResult>[] = [
 	{ key: "generalRank", label: "General rank", sortBy: "generalRank", numeric: true, render: (record) => formatNumber(record.generalRank) },
 	{ key: "userOverrideRank", label: "User override rank", sortBy: "userOverrideRank", numeric: true, render: (record) => formatNumber(record.userOverrideRank) },
 	{ key: "processorProvidedComment", label: "Comment", sortBy: "processorProvidedComment", render: (record) => record.processorProvidedComment },
-	{ key: "globalId", label: "Global ID", sortBy: "globalId", render: (record) => record.globalId },
+	updatedColumn,
 ];
 
 const compare = (a: unknown, b: unknown) => {

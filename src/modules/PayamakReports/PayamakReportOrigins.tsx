@@ -1,5 +1,6 @@
 import type { PayamakReportOriginProtectedPortable } from "../../api/gen/pro";
 import { formatNumber, type Column } from "../../shared/DataTable";
+import { DateTime } from "../../shared/DateTime";
 import { TextFilter } from "../../shared/Filters";
 import { ListPage } from "../../shared/ListPage";
 import { OriginPayamakReportsLink } from "../RankedOrigins/OriginPayamakReportsLink";
@@ -13,6 +14,7 @@ const columns: Column<PayamakReportOriginProtectedPortable>[] = [
 	{ key: "rank", label: "Rank", numeric: true, render: (record) => formatNumber(record.rankedOrigin?.rank) },
 	{ key: "position", label: "Position", numeric: true, render: (record) => formatNumber(record.rankedOrigin?.position) },
 	{ key: "comment", label: "Rank comment", render: (record) => record.rankedOrigin?.comment },
+	{ key: "rankUpdated", label: "Rank updated", render: (record) => <DateTime value={record.rankedOrigin?.updated} /> },
 ];
 
 export const PayamakReportOrigins = () => (
